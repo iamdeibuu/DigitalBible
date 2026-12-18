@@ -53,7 +53,7 @@ main {
   display: flex;
   flex-direction: column;
 
-  padding: 2% 6%;
+  padding: calc(2% + 5px) 6%;
   overflow: hidden;
 
   border: none;
@@ -97,28 +97,31 @@ main {
 /* CENTERED BIBLE VERSE */
 
 
+
 .verse-area {
   flex: 1;
   min-height: 0;
   width: 100%;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 10px 0 0;
+  padding: 10px 0;
   text-align: center;
 }
 
 .verse-text {
   width: 100%;
+  max-height: 100%;
   font-family: Helvetica, Arial, sans-serif;
   font-size: 52px;
-  line-height: 1.3;
+  line-height: 1.25;
   font-weight: 700;
   color: white;
   text-align: center;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .verse-number {
@@ -725,27 +728,33 @@ async function loadCurrentChapter() {
    7. AUTOMATIC TEXT RESIZING
 ===================================== */
 
+
 function fitVerseText() {
+  if (!verseText.textContent.trim()) return;
 
-  if(!verseText.textContent.trim()) return;
+  const maxSize = 52;
+  const minSize = 22;
 
-  let size = baseFontSize;
+  const availableWidth = verseArea.clientWidth;
+  const availableHeight = verseArea.clientHeight;
+
+  let size = maxSize;
 
   verseText.style.fontSize = size + "px";
 
-  while(
+  // Never enlarge short verses beyond 52px.
+  // Automatically shrink long verses to fit.
+  while (
     (
-      verseText.scrollHeight > verseArea.clientHeight ||
-      verseText.scrollWidth > verseArea.clientWidth
-    ) && size > 16
+      verseText.scrollHeight > availableHeight ||
+      verseText.scrollWidth > availableWidth
+    ) && size > minSize
   ) {
-
     size--;
     verseText.style.fontSize = size + "px";
-
   }
-
 }
+
 
 /* =====================================
    8. DISPLAY VERSE
