@@ -516,10 +516,6 @@ async function loadCurrentChapter() {
 
   isLoading = true;
 
-  status.textContent = "Loading Scripture...";
-  verseText.textContent = "Loading Bible chapter...";
-  message.textContent = "";
-
   const book = currentBook;
   const chapter = currentChapter;
 
@@ -528,10 +524,9 @@ async function loadCurrentChapter() {
     let data;
 
     const urls = [
-      `${API_BASE}/${book}/${chapter}.json`,
-      `https://api.getbible.net/v2/tagalog/${book}/${chapter}.json`
-    ];
-
+  `https://api.getbible.net/v2/tagalog/${book}/${chapter}.json`
+];
+    
     let lastError;
 
     for (const url of urls) {
