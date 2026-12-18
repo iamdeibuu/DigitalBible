@@ -56,12 +56,14 @@ main {
   border: 2px solid rgba(255,255,255,.45);
   border-radius: 42px;
 
-  background:
-    linear-gradient(rgba(3,19,54,.92), rgba(3,19,54,.92)),
-    url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800") center/cover;
-
-  box-shadow: 0 12px 35px rgba(0,0,0,.25);
-  overflow: hidden;
+  
+background-color: #071b42;
+background-image:
+  linear-gradient(rgba(3,19,54,.78), rgba(3,19,54,.78)),
+  url("your-background.jpg");
+background-position: center;
+background-size: cover;
+background-repeat: no-repeat;
 }
 
 /* TOP LEFT BOOK REFERENCE */
@@ -328,6 +330,22 @@ body:fullscreen .app {
       <button onclick="nextChapter()">Chapter &gt;|</button>
 
       <button onclick="toggleFullscreen()">⛶ Full Screen</button>
+      
+<button onclick="document.getElementById('bgUpload').click()">
+  Change BG
+</button>
+
+<button onclick="resetBackground()">
+  Reset BG
+</button>
+
+<input
+  type="file"
+  id="bgUpload"
+  accept="image/*"
+  hidden
+  onchange="changeBackground(event)"
+>
 
       <button onclick="changeFont(-2)">A−</button>
 
@@ -1134,6 +1152,56 @@ window.addEventListener("resize", () => {
 /* =====================================
    17. START
 ===================================== */
+
+/* =====================================
+   CHANGE PRESENTATION BACKGROUND
+===================================== */
+
+let customBackgroundURL = null;
+
+function changeBackground(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    message.textContent = "Please select an image.";
+    return;
+  }
+
+  if (customBackgroundURL) {
+    URL.revokeObjectURL(customBackgroundURL);
+  }
+
+  customBackgroundURL = URL.createObjectURL(file);
+
+  const slide = document.querySelector(".presentation");
+
+  slide.style.backgroundImage =
+    `linear-gradient(rgba(3,19,54,.78), rgba(3,19,54,.78)),
+    url("${customBackgroundURL}")`;
+
+  slide.style.backgroundPosition = "center";
+  slide.style.backgroundSize = "cover";
+  slide.style.backgroundRepeat = "no-repeat";
+
+  message.textContent = "Background changed successfully!";
+}
+
+function resetBackground() {
+  const slide = document.querySelector(".presentation");
+
+  if (customBackgroundURL) {
+    URL.revokeObjectURL(customBackgroundURL);
+    customBackgroundURL = null;
+  }
+
+  slide.style.backgroundImage = "";
+
+  document.getElementById("bgUpload").value = "";
+
+  message.textContent = "Default background restored.";
+}
 
 initializeBooks();
 
