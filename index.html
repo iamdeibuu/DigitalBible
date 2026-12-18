@@ -98,29 +98,35 @@ main {
 
 
 
+
+
 .verse-area {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: absolute;
+  top: 21%;
+  left: 4.5%;
+  width: 91%;
+  height: 58%;
+
+  display: block;
   overflow: hidden;
-  padding: 10px 0;
   text-align: center;
+  padding: 0;
 }
 
-.verse-text {
+
+
+.verse-text,
+.verse-text * {
   width: 100%;
-  max-height: 100%;
-  font-family: Helvetica, Arial, sans-serif;
-  font-size: 52px;
+  font-family: Helvetica, Arial, sans-serif !important;
+  font-size: inherit;
+  font-weight: 700 !important;
+  font-style: normal !important;
   line-height: 1.25;
-  font-weight: 700;
   color: white;
   text-align: center;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   word-break: normal;
 }
 
