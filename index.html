@@ -26,7 +26,7 @@ const EN=["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judge
 const n=s=>s.toLowerCase().replace(/[\s.]/g,"");
 let V=[],map={},pos=0,end=0;
 const $=id=>document.getElementById(id);
-fetch("bible.json").then(r=>r.json()).then(d=>{V=d;d.forEach((x,i)=>map[x[0]+":"+x[1]+":"+x[2]]=i)});
+(async()=>{let d=[];for(let i=1;;i++){const r=await fetch("bible-"+i+".json");if(!r.ok)break;d=d.concat(await r.json())} if(!d.length)d=await (await fetch("bible.json")).json(); V=d;d.forEach((x,i)=>map[x[0]+":"+x[1]+":"+x[2]]=i)})();
 function find(s){
   const m=s.trim().match(/^(\d?\s*[a-zñ.\s]*?)\s*(\d+)(?:\s*[:.\s]\s*(\d+))?(?:\s*-\s*(\d+))?$/i);
   if(!m||!m[1]) return null;
