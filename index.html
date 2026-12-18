@@ -43,6 +43,7 @@ main {
 
 /* BIBLE PRESENTATION */
 
+
 .presentation {
   width: min(100%, calc((100dvh - 110px) * 16 / 9));
   height: min(100%, calc((100vw - 20px) * 9 / 16));
@@ -53,17 +54,16 @@ main {
   flex-direction: column;
 
   padding: 2% 6%;
-  border: 2px solid rgba(255,255,255,.45);
-  border-radius: 42px;
+  overflow: hidden;
 
-  
-background-color: #071b42;
-background-image:
-  linear-gradient(rgba(3,19,54,.78), rgba(3,19,54,.78)),
-  url("your-background.jpg");
-background-position: center;
-background-size: cover;
-background-repeat: no-repeat;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+
+  background-color: transparent;
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
 /* TOP LEFT BOOK REFERENCE */
@@ -353,7 +353,6 @@ body:fullscreen .app {
 
       <button onclick="copyVerse()">Copy Verse</button>
 
-      <button onclick="toggleVerseNumbers()">Verse Numbers</button>
 
     </div>
 
@@ -765,17 +764,6 @@ function displayVerse() {
 
   verseText.innerHTML = "";
 
-  if(showNumbers) {
-
-    const number = document.createElement("span");
-
-    number.className = "verse-number";
-    number.textContent = selected.number;
-
-    verseText.appendChild(number);
-
-  }
-
   verseText.appendChild(
     document.createTextNode(selected.text)
   );
@@ -1159,6 +1147,7 @@ window.addEventListener("resize", () => {
 
 let customBackgroundURL = null;
 
+
 function changeBackground(event) {
   const file = event.target.files[0];
 
@@ -1177,16 +1166,14 @@ function changeBackground(event) {
 
   const slide = document.querySelector(".presentation");
 
-  slide.style.backgroundImage =
-    `linear-gradient(rgba(3,19,54,.78), rgba(3,19,54,.78)),
-    url("${customBackgroundURL}")`;
-
+  slide.style.backgroundImage = `url("${customBackgroundURL}")`;
   slide.style.backgroundPosition = "center";
-  slide.style.backgroundSize = "cover";
+  slide.style.backgroundSize = "100% 100%";
   slide.style.backgroundRepeat = "no-repeat";
 
   message.textContent = "Background changed successfully!";
 }
+
 
 function resetBackground() {
   const slide = document.querySelector(".presentation");
