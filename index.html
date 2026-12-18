@@ -751,32 +751,63 @@ async function loadCurrentChapter() {
    7. AUTOMATIC TEXT RESIZING
 ===================================== */
 
+
 function fitVerseText() {
 
-  if(!verseText.textContent.trim()) return;
+  const text = verseText.textContent.trim();
+  if (!text) return;
 
-  const maxSize = Math.min(baseFontSize, 40);
-  const minSize = 20;
+  const length = text.length;
 
-  const availableWidth = verseArea.clientWidth;
-  const availableHeight = verseArea.clientHeight;
+  // Automatic font size based on Bible content length
+  let size;
 
-  let size = maxSize;
+  if (length <= 50) {
+    size = 79;
+  } else if (length <= 100) {
+    size = 72;
+  } else if (length <= 150) {
+    size = 63;
+  } else if (length <= 200) {
+    size = 58;
+  } else if (length <= 250) {
+    size = 54;
+  } else if (length <= 300) {
+    size = 50;
+  } else if (length <= 350) {
+    size = 47;
+  } else if (length <= 400) {
+    size = 45;
+  } else if (length <= 450) {
+    size = 42;
+  } else if (length <= 500) {
+    size = 39;
+  } else if (length <= 550) {
+    size = 36;
+  } else if (length <= 600) {
+    size = 33;
+  } else if (length <= 650) {
+    size = 30;
+  } else {
+    size = 27;
+  }
+
+  // Scale font according to screen width
+  const slide = document.querySelector(".presentation");
+  size *= slide.clientWidth / 1920;
 
   verseText.style.fontSize = size + "px";
 
+  // Keep verse inside the fixed display area
   while (
     (
-      verseText.scrollHeight > availableHeight ||
-      verseText.scrollWidth > availableWidth
-    ) && size > minSize
+      verseText.scrollHeight > verseArea.clientHeight ||
+      verseText.scrollWidth > verseArea.clientWidth
+    ) && size > 14
   ) {
-
-    size--;
+    size -= 1;
     verseText.style.fontSize = size + "px";
-
   }
-
 }
 
 /* =====================================
