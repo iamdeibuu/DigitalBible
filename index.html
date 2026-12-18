@@ -7,6 +7,7 @@
 <title>Ang Dating Biblia | Presentation</title>
 
 <style>
+
 * {
   box-sizing: border-box;
 }
@@ -14,14 +15,120 @@
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: Arial, Helvetica, sans-serif;
+  background: #080d18;
   color: white;
-  background: linear-gradient(135deg, #0635a5, #0874e9);
+  font-family: Arial, sans-serif;
 }
 
-main {
-  width: min(1500px, 96%);
-  margin: 20px auto;
+.app {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  gap: 18px;
+}
+
+.presentation {
+  width: min(100%, calc((100vh - 150px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  background: #101c32;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6%;
+  overflow: hidden;
+  text-align: center;
+}
+
+.verse-area {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#verse-text {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 52px;
+  line-height: 1.45;
+  font-weight: normal;
+  color: #ffffff;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+#verse-reference {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  margin-top: 20px;
+  color: #f4d35e;
+}
+
+.controls {
+  width: min(100%, 1200px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  background: #142037;
+  border-radius: 12px;
+}
+
+.controls button,
+.controls select,
+.controls input {
+  font-size: 14px;
+  padding: 10px 14px;
+  border: 1px solid #35445f;
+  border-radius: 7px;
+  background: #1c2b45;
+  color: white;
+}
+
+.controls button {
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: #304566;
+}
+
+/* Actual fullscreen mode */
+.presentation:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  aspect-ratio: auto;
+  border-radius: 0;
+  padding: 8%;
+}
+
+/* Responsive screen */
+@media (max-width: 700px) {
+  .app {
+    padding: 8px;
+  }
+
+  .presentation {
+    width: 100%;
+  }
+
+  #verse-text {
+    font-size: 28px;
+  }
+
+  .controls {
+    gap: 6px;
+  }
 }
 
 /* PRESENTATION SCREEN */
