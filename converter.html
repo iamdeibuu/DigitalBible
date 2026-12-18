@@ -1,46 +1,52 @@
 <!doctype html><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <body style="font-family:Arial;padding:20px">
-<h2>DB3 to bible.json</h2>
-<input type="file" id="f"><pre id="s" style="white-space:pre-wrap"></pre>
+<h2>DB to Bible parts</h2>
+<input type="file" id="f"><pre id="s" style="white-space:pre-wrap"></pre><div id="d"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
 <script>
 const log=t=>s.textContent+=t+"\n";
 f.onchange=async()=>{
- s.textContent="";
+ s.textContent="";d.innerHTML="";
  try{
   const SQL=await initSqlJs({locateFile:x=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+x});
   const db=new SQL.Database(new Uint8Array(await f.files[0].arrayBuffer()));
-  const tabs=(db.exec("SELECT name FROM sqlite_master WHERE type='table'")[0]||{values:[]}).values.map(r=>r[0]);
-  log("Tables: "+tabs.join(", "));
-  let pick=null;
+  const tabs=db.exec("SELECT name FROM sqlite_master WHERE type='table'")[0].values.map(r=>r[0]);
+  const cand=[];
   for(const t of tabs){
    const cols=db.exec('PRAGMA table_info("'+t+'")')[0].values.map(r=>r[1]);
-   log(t+": "+cols.join(", "));
+   const cnt=db.exec('SELECT COUNT(*) FROM "'+t+'"')[0].values[0][0];
+   log(t+": "+cnt+" rows ("+cols.join(", ")+")");
    const L=cols.map(k=>k.toLowerCase());
    const ix=re=>L.findIndex(k=>re.test(k));
    const b=ix(/^(book|booknumber|book_number|bookid|book_id|b)$/);
    const c=ix(/^(chapter|chapternumber|chapter_number|c)$/);
    const v=ix(/^(verse|versenumber|verse_number|v)$/);
    const x=ix(/^(scripture|text|content|versetext|verse_text|body)$/);
-   if(!pick&&b>=0&&c>=0&&v>=0&&x>=0)pick={t,b:cols[b],c:cols[c],v:cols[v],x:cols[x]};
+   if(b>=0&&c>=0&&v>=0&&x>=0)cand.push({t,b:cols[b],c:cols[c],v:cols[v],x:cols[x]});
   }
-  if(!pick){log("\nNo Bible table found. Copy the lines above and send them to Claude.");return}
-  log("\nUsing table "+pick.t);
-  const q='SELECT "'+pick.b+'","'+pick.c+'","'+pick.v+'","'+pick.x+'" FROM "'+pick.t+'"';
-  const r=db.exec(q)[0].values;
-  const names={};let nb=0;
-  const out=r.map(([b,c,v,t])=>{
-   if(typeof b!=="number"){if(!(b in names))names[b]=++nb;b=names[b]}
-   return [b,+c,+v,String(t||"").replace(/<[^>]+>/g,"").replace(/\{[^}]*\}/g,"").replace(/\s+/g," ").trim()];
+  const pick=cand.find(p=>/verses$/i.test(p.t))||cand[0];
+  if(!pick){log("\nNo Bible table found. Send these lines to Claude.");return}
+  log("\nUsing: "+pick.t);
+  const r=db.exec('SELECT "'+pick.b+'","'+pick.c+'","'+pick.v+'","'+pick.x+'" FROM "'+pick.t+'"')[0].values;
+  const seen=new Map();
+  for(let [b,c,v,t] of r){
+   const k=b+":"+c+":"+v;
+   t=String(t||"").replace(/<[^>]+>/g,"").replace(/\{[^}]*\}/g,"").replace(/\s+/g," ").trim();
+   if(!seen.has(k))seen.set(k,[+b,+c,+v,t]);
+  }
+  const out=[...seen.values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
+  log(out.length+" verses, "+new Set(out.map(o=>o[0])).size+" books (expect about 31100 and 66)");
+  let parts=[],cur=[],size=0;
+  for(const o of out){const j=JSON.stringify(o);cur.push(j);size+=j.length;if(size>8e6){parts.push(cur);cur=[];size=0}}
+  if(cur.length)parts.push(cur);
+  parts.forEach((p,i)=>{
+   const blob=new Blob(["["+p.join(",")+"]"],{type:"application/json"});
+   const a=document.createElement("a");
+   a.href=URL.createObjectURL(blob);a.download="bible-"+(i+1)+".json";
+   a.textContent="Download bible-"+(i+1)+".json ("+(blob.size/1e6).toFixed(1)+" MB)";
+   a.style="display:block;font-size:20px;margin:14px 0";d.appendChild(a);
   });
-  out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
-  const books=new Set(out.map(o=>o[0])).size;
-  log(out.length+" verses, "+books+" books"+(books!=66?" (expected 66, tell Claude)":""));
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
-  a.download="bible.json";a.click();
-  log("Done. Check your Downloads folder for bible.json.");
  }catch(e){log("Error: "+e.message)}
 };
 </script></body>
