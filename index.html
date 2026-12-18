@@ -1,183 +1,118 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ang Dating Biblia | Presentation</title>
+<title>Ang Dating Biblia</title>
 
 <style>
-
 * {
   box-sizing: border-box;
 }
 
-body {
+html, body {
+  width: 100%;
+  height: 100%;
   margin: 0;
-  min-height: 100vh;
-  background: #080d18;
+  overflow: hidden;
+  background: #0645c5;
   color: white;
-  font-family: Arial, sans-serif;
+  font-family: Helvetica, Arial, sans-serif;
 }
+
+/* MAIN FULL-SCREEN LAYOUT */
 
 .app {
   width: 100%;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  gap: 18px;
-}
-
-.presentation {
-  width: min(100%, calc((100vh - 150px) * 16 / 9));
-  aspect-ratio: 16 / 9;
-  background: #101c32;
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 6%;
-  overflow: hidden;
-  text-align: center;
-}
-
-.verse-area {
-  width: 100%;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-#verse-text {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 52px;
-  line-height: 1.45;
-  font-weight: normal;
-  color: #ffffff;
-  text-align: center;
-  overflow-wrap: break-word;
-}
-
-#verse-reference {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 22px;
-  margin-top: 20px;
-  color: #f4d35e;
-}
-
-.controls {
-  width: min(100%, 1200px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 12px;
-  background: #142037;
-  border-radius: 12px;
-}
-
-.controls button,
-.controls select,
-.controls input {
-  font-size: 14px;
-  padding: 10px 14px;
-  border: 1px solid #35445f;
-  border-radius: 7px;
-  background: #1c2b45;
-  color: white;
-}
-
-.controls button {
-  cursor: pointer;
-}
-
-.controls button:hover {
-  background: #304566;
-}
-
-/* Actual fullscreen mode */
-.presentation:fullscreen {
-  width: 100vw;
   height: 100vh;
-  max-width: none;
-  aspect-ratio: auto;
-  border-radius: 0;
-  padding: 8%;
-}
-
-/* Responsive screen */
-@media (max-width: 700px) {
-  .app {
-    padding: 8px;
-  }
-
-  .presentation {
-    width: 100%;
-  }
-
-  #verse-text {
-    font-size: 28px;
-  }
-
-  .controls {
-    gap: 6px;
-  }
-}
-
-/* PRESENTATION SCREEN */
-
-.presentation {
-  width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 100dvh;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  padding: 3% 6%;
-  border: 2px solid rgba(255,255,255,.45);
-  border-radius: 40px;
-  background:
-    linear-gradient(rgba(3,19,54,.94), rgba(3,19,54,.94)),
-    url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800") center/cover;
-  box-shadow: 0 15px 45px rgba(0,0,0,.25);
-  overflow: hidden;
+  gap: 7px;
 }
 
-.reference {
-  font-size: clamp(22px, 3vw, 42px);
-  font-weight: 800;
-  margin-bottom: 5px;
-}
-
-.translation {
-  color: #fff52e;
-  font-size: clamp(16px, 2.2vw, 27px);
-  font-weight: 800;
-  font-style: italic;
-  margin-bottom: 15px;
-}
-
-.verse-area {
+main {
   flex: 1;
   min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* BIBLE PRESENTATION */
+
+.presentation {
+  width: min(100%, calc((100dvh - 110px) * 16 / 9));
+  height: min(100%, calc((100vw - 20px) * 9 / 16));
+  aspect-ratio: 16 / 9;
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 2% 6%;
+  border: 2px solid rgba(255,255,255,.45);
+  border-radius: 42px;
+
+  background:
+    linear-gradient(rgba(3,19,54,.92), rgba(3,19,54,.92)),
+    url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800") center/cover;
+
+  box-shadow: 0 12px 35px rgba(0,0,0,.25);
   overflow: hidden;
-  padding: 10px 0;
+}
+
+/* TOP LEFT BOOK REFERENCE */
+
+.reference {
+  flex-shrink: 0;
+  width: 100%;
+  text-align: left;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: clamp(22px, 3vw, 42px);
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 5px 0;
+  color: white;
+}
+
+/* ANG DATING BIBLIA */
+
+.translation {
+  flex-shrink: 0;
+  width: 100%;
+  text-align: left;
+  color: #fff52e;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: clamp(16px, 2.2vw, 28px);
+  font-weight: 800;
+  font-style: italic;
+  margin: 0 0 10px 0;
+}
+
+/* CENTERED BIBLE VERSE */
+
+.verse-area {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
 }
 
 .verse-text {
   width: 100%;
-  text-align: center;
+  font-family: Helvetica, Arial, sans-serif;
   font-size: 52px;
   line-height: 1.3;
   font-weight: 700;
+  color: white;
+  text-align: center;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -189,32 +124,34 @@ body {
   margin-right: 6px;
 }
 
-/* CONTROLS */
+/* BOTTOM CONTROLS */
 
 .controls {
-  margin-top: 18px;
-  padding: 18px;
-  border-radius: 14px;
-  background: rgba(2,19,54,.92);
-  border: 1px solid rgba(255,255,255,.15);
-}
-
-.search-row,
-.navigation,
-.tools {
+  width: 100%;
+  flex-shrink: 0;
   display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px;
+  border-radius: 8px;
+  background: rgba(2,19,54,.95);
+  border: 1px solid rgba(255,255,255,.18);
 }
 
-.search-row {
-  margin-bottom: 14px;
+.control-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 input, select, button {
-  padding: 12px 14px;
-  border-radius: 7px;
-  font: inherit;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  padding: 7px 9px;
+  border-radius: 5px;
+  min-height: 30px;
 }
 
 input, select {
@@ -229,7 +166,8 @@ input::placeholder {
 
 #referenceInput {
   flex: 1;
-  min-width: 180px;
+  min-width: 130px;
+  max-width: 260px;
 }
 
 button {
@@ -238,6 +176,7 @@ button {
   border: 1px solid rgba(255,255,255,.2);
   font-weight: bold;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 button:hover {
@@ -253,80 +192,41 @@ button:hover {
   background: #fff52e;
 }
 
-.select-row {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 9px;
-  margin-bottom: 14px;
+#bookSelect {
+  flex: 2;
+  min-width: 150px;
+  max-width: 250px;
 }
 
-.select-row select {
-  width: 100%;
-}
-
-.navigation {
-  justify-content: center;
-}
-
-.navigation button {
-  flex: 1;
-  min-width: 100px;
-}
-
-.tools {
-  justify-content: center;
-  margin-top: 14px;
-}
-
-.tools button {
-  background: #091b3c;
-  font-size: 13px;
+#chapterSelect, #verseSelect {
+  min-width: 95px;
 }
 
 .message {
   text-align: center;
   color: #ffdf78;
-  margin-top: 12px;
-  font-size: 13px;
-  min-height: 18px;
+  font-size: 11px;
+  min-height: 12px;
 }
 
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #d4e3ff;
-  font-size: 12px;
-}
+/* TRUE BROWSER FULLSCREEN */
 
-/* FULLSCREEN */
-
-body.fullscreen {
-  background: #000;
-}
-
-body.fullscreen main {
+body:fullscreen {
   width: 100%;
-  height: 100vh;
-  margin: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  height: 100%;
 }
 
-body.fullscreen .presentation {
-  width: min(100vw, 177.7778vh);
-  aspect-ratio: 16 / 9;
-  height: auto;
-  border-radius: 0;
-  border: none;
-  padding: 3% 6%;
+body:fullscreen .app {
+  width: 100%;
+  height: 100%;
 }
 
-/* MOBILE */
+/* SMALL SCREENS */
 
 @media(max-width: 650px) {
-  main {
-    width: 96%;
+  .app {
+    padding: 5px;
+    gap: 5px;
   }
 
   .presentation {
@@ -334,16 +234,34 @@ body.fullscreen .presentation {
     padding: 4%;
   }
 
-  .select-row {
-    grid-template-columns: 1fr;
+  .reference {
+    font-size: clamp(17px, 5vw, 28px);
   }
 
-  .navigation button {
-    min-width: 80px;
+  .translation {
+    font-size: clamp(13px, 4vw, 20px);
+  }
+
+  .verse-text {
+    font-size: 28px;
   }
 
   .controls {
-    padding: 12px;
+    padding: 5px;
+  }
+
+  .control-row {
+    gap: 4px;
+  }
+
+  input, select, button {
+    font-size: 10px;
+    padding: 5px;
+    min-height: 27px;
+  }
+
+  #referenceInput {
+    min-width: 100px;
   }
 }
 </style>
@@ -351,31 +269,33 @@ body.fullscreen .presentation {
 
 <body>
 
-<main>
+<div class="app">
 
-  <section class="presentation">
+  <main>
+    <section class="presentation">
 
-    <div class="reference" id="reference">
-      GENESIS 1:1
-    </div>
-
-    <div class="translation">
-      ANG DATING BIBLIA
-    </div>
-
-    <div class="verse-area" id="verseArea">
-
-      <div class="verse-text" id="verseText">
-        Loading Holy Bible...
+      <div class="reference" id="reference">
+        GENESIS 1:1
       </div>
 
-    </div>
+      <div class="translation">
+        ANG DATING BIBLIA
+      </div>
 
-  </section>
+      <div class="verse-area" id="verseArea">
+        <div class="verse-text" id="verseText">
+          Loading Bible...
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ALL CONTROLS AT THE BOTTOM -->
 
   <section class="controls">
 
-    <div class="search-row">
+    <div class="control-row">
 
       <input
         type="text"
@@ -383,69 +303,37 @@ body.fullscreen .presentation {
         placeholder="Enter reference (e.g. EFE 4:32)"
       >
 
-      <button
-        class="yellow-button"
-        onclick="searchReference()"
-      >
+      <button class="yellow-button" onclick="searchReference()">
         SEARCH
       </button>
 
-    </div>
+      <select id="bookSelect" onchange="changeBook()"></select>
 
-    <div class="select-row">
+      <select id="chapterSelect" onchange="changeChapter()"></select>
 
-      <select id="bookSelect" onchange="changeBook()">
-      </select>
-
-      <select id="chapterSelect" onchange="changeChapter()">
-      </select>
-
-      <select id="verseSelect" onchange="changeVerse()">
-      </select>
+      <select id="verseSelect" onchange="changeVerse()"></select>
 
     </div>
 
-    <div class="navigation">
+    <div class="control-row">
 
-      <button onclick="previousChapter()">
-        |&lt; Previous Chapter
-      </button>
+      <button onclick="previousChapter()">|&lt; Chapter</button>
 
-      <button onclick="previousVerse()">
-        &lt; Previous Verse
-      </button>
+      <button onclick="previousVerse()">&lt; Previous</button>
 
-      <button class="yellow-button" onclick="nextVerse()">
-        Next Verse &gt;
-      </button>
+      <button class="yellow-button" onclick="nextVerse()">Next &gt;</button>
 
-      <button onclick="nextChapter()">
-        Next Chapter &gt;|
-      </button>
+      <button onclick="nextChapter()">Chapter &gt;|</button>
 
-    </div>
+      <button onclick="toggleFullscreen()">⛶ Full Screen</button>
 
-    <div class="tools">
+      <button onclick="changeFont(-2)">A−</button>
 
-      <button onclick="toggleFullscreen()">
-        ⛶ Full Screen
-      </button>
+      <button onclick="changeFont(2)">A+</button>
 
-      <button onclick="changeFont(-2)">
-        A−
-      </button>
+      <button onclick="copyVerse()">Copy Verse</button>
 
-      <button onclick="changeFont(2)">
-        A+
-      </button>
-
-      <button onclick="copyVerse()">
-        Copy Verse
-      </button>
-
-      <button onclick="toggleVerseNumbers()">
-        Verse Numbers
-      </button>
+      <button onclick="toggleVerseNumbers()">Verse Numbers</button>
 
     </div>
 
@@ -453,11 +341,7 @@ body.fullscreen .presentation {
 
   </section>
 
-</main>
-
-<footer>
-  ANG DATING BIBLIA · SCRIPTURE PRESENTATION
-</footer>
+</div>
 
 <script>
 
@@ -469,25 +353,80 @@ const API_BASE = "https://api.getbible.net/v3";
 const TRANSLATION = "tagalog";
 
 /* =====================================
-   2. BIBLE BOOKS
+   2. ALL 66 BIBLE BOOKS IN TAGALOG
+   Numeric IDs remain unchanged.
 ===================================== */
 
 const books = [
-  "Genesis","Exodus","Leviticus","Numbers","Deuteronomy",
-  "Joshua","Judges","Ruth","1 Samuel","2 Samuel",
-  "1 Kings","2 Kings","1 Chronicles","2 Chronicles",
-  "Ezra","Nehemiah","Esther","Job","Psalms","Proverbs",
-  "Ecclesiastes","Song of Solomon","Isaiah","Jeremiah",
-  "Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos",
-  "Obadiah","Jonah","Micah","Nahum","Habakkuk",
-  "Zephaniah","Haggai","Zechariah","Malachi",
-  "Matthew","Mark","Luke","John","Acts","Romans",
-  "1 Corinthians","2 Corinthians","Galatians","Ephesians",
-  "Philippians","Colossians","1 Thessalonians",
-  "2 Thessalonians","1 Timothy","2 Timothy","Titus",
-  "Philemon","Hebrews","James","1 Peter","2 Peter",
-  "1 John","2 John","3 John","Jude","Revelation"
+  "Genesis",
+  "Exodo",
+  "Levitico",
+  "Mga Bilang",
+  "Deuteronomio",
+  "Josue",
+  "Mga Hukom",
+  "Ruth",
+  "1 Samuel",
+  "2 Samuel",
+  "1 Mga Hari",
+  "2 Mga Hari",
+  "1 Cronica",
+  "2 Cronica",
+  "Esdras",
+  "Nehemias",
+  "Ester",
+  "Job",
+  "Mga Awit",
+  "Mga Kawikaan",
+  "Eclesiastes",
+  "Awit ni Solomon",
+  "Isaias",
+  "Jeremias",
+  "Mga Panaghoy",
+  "Ezekiel",
+  "Daniel",
+  "Oseas",
+  "Joel",
+  "Amos",
+  "Obadias",
+  "Jonas",
+  "Mikas",
+  "Nahum",
+  "Habacuc",
+  "Sofonias",
+  "Hagai",
+  "Zacarias",
+  "Malakias",
+  "Mateo",
+  "Marcos",
+  "Lucas",
+  "Juan",
+  "Mga Gawa",
+  "Roma",
+  "1 Corinto",
+  "2 Corinto",
+  "Galacia",
+  "Efeso",
+  "Filipos",
+  "Colosas",
+  "1 Tesalonica",
+  "2 Tesalonica",
+  "1 Timoteo",
+  "2 Timoteo",
+  "Tito",
+  "Filemon",
+  "Hebreo",
+  "Santiago",
+  "1 Pedro",
+  "2 Pedro",
+  "1 Juan",
+  "2 Juan",
+  "3 Juan",
+  "Judas",
+  "Apocalipsis"
 ];
+
+/* CHAPTER COUNTS - DO NOT CHANGE THE ORDER */
 
 const chapterCounts = [
   50,40,27,36,34,24,21,4,31,24,
@@ -504,40 +443,107 @@ const chapterCounts = [
 ===================================== */
 
 const aliases = {
-  GEN:"Genesis", EXO:"Exodus", LEV:"Leviticus",
-  NUM:"Numbers", DEU:"Deuteronomy",
-  JOS:"Joshua", JUDG:"Judges", RUT:"Ruth",
-  "1SA":"1 Samuel", "2SA":"2 Samuel",
-  "1KI":"1 Kings", "2KI":"2 Kings",
-  "1CH":"1 Chronicles", "2CH":"2 Chronicles",
-  EZR:"Ezra", NEH:"Nehemiah", EST:"Esther",
-  JOB:"Job", PSA:"Psalms", PS:"Psalms",
-  PRO:"Proverbs", ECC:"Ecclesiastes",
-  ISA:"Isaiah", JER:"Jeremiah", LAM:"Lamentations",
-  EZK:"Ezekiel", EZE:"Ezekiel", DAN:"Daniel",
-  HOS:"Hosea", JOE:"Joel", AMO:"Amos",
-  OBA:"Obadiah", JON:"Jonah", MIC:"Micah",
-  NAH:"Nahum", HAB:"Habakkuk", ZEP:"Zephaniah",
-  HAG:"Haggai", ZEC:"Zechariah", MAL:"Malachi",
-  MAT:"Matthew", MAR:"Mark", LUK:"Luke",
-  JOH:"John", ACT:"Acts", ROM:"Romans",
-  "1CO":"1 Corinthians", "2CO":"2 Corinthians",
-  GAL:"Galatians", EFE:"Ephesians", EPH:"Ephesians",
-  FIL:"Philippians", PHI:"Philippians",
-  COL:"Colossians", "1TH":"1 Thessalonians",
-  "2TH":"2 Thessalonians", "1TI":"1 Timothy",
-  "2TI":"2 Timothy", TIT:"Titus", PHM:"Philemon",
-  HEB:"Hebrews", JAS:"James",
-  "1PE":"1 Peter", "2PE":"2 Peter",
-  "1JO":"1 John", "2JO":"2 John", "3JO":"3 John",
-  JUD:"Jude", APO:"Revelation", APOC:"Revelation",
-  REV:"Revelation",
-  EFESO:"Ephesians", EFESIOS:"Ephesians",
-  AWIT:"Psalms", KAWIKAAN:"Proverbs",
-  MATEO:"Matthew", MARCOS:"Mark", LUCAS:"Luke",
-  JUAN:"John", GAWA:"Acts",
-  SANTIAGO:"James", GALACIA:"Galatians",
-  HEBREO:"Hebrews", APOCALIPSIS:"Revelation"
+
+  GEN: "Genesis",
+  EXO: "Exodo",
+  LEV: "Levitico",
+  NUM: "Mga Bilang",
+  DEU: "Deuteronomio",
+  JOS: "Josue",
+  JOSUE: "Josue",
+  JUDG: "Mga Hukom",
+  RUT: "Ruth",
+
+  "1SA": "1 Samuel",
+  "2SA": "2 Samuel",
+  "1KI": "1 Mga Hari",
+  "2KI": "2 Mga Hari",
+  "1CH": "1 Cronica",
+  "2CH": "2 Cronica",
+
+  EZR: "Esdras",
+  NEH: "Nehemias",
+  EST: "Ester",
+  JOB: "Job",
+  PSA: "Mga Awit",
+  PS: "Mga Awit",
+  AWIT: "Mga Awit",
+  PRO: "Mga Kawikaan",
+  KAWIKAAN: "Mga Kawikaan",
+  ECC: "Eclesiastes",
+  SNG: "Awit ni Solomon",
+
+  ISA: "Isaias",
+  JER: "Jeremias",
+  LAM: "Mga Panaghoy",
+  EZK: "Ezekiel",
+  EZE: "Ezekiel",
+  DAN: "Daniel",
+  HOS: "Oseas",
+  JOE: "Joel",
+  AMO: "Amos",
+  OBA: "Obadias",
+  JON: "Jonas",
+  MIC: "Mikas",
+  NAH: "Nahum",
+  HAB: "Habacuc",
+  ZEP: "Sofonias",
+  HAG: "Hagai",
+  ZEC: "Zacarias",
+  MAL: "Malakias",
+
+  MAT: "Mateo",
+  MATEO: "Mateo",
+  MAR: "Marcos",
+  MARCOS: "Marcos",
+  LUK: "Lucas",
+  LUCAS: "Lucas",
+  JOH: "Juan",
+  JUAN: "Juan",
+  ACT: "Mga Gawa",
+  GAWA: "Mga Gawa",
+  ROM: "Roma",
+
+  "1CO": "1 Corinto",
+  "2CO": "2 Corinto",
+
+  GAL: "Galacia",
+  GALACIA: "Galacia",
+  GALATAS: "Galacia",
+
+  EFE: "Efeso",
+  EPH: "Efeso",
+  EFESO: "Efeso",
+  EFESIOS: "Efeso",
+
+  FIL: "Filipos",
+  PHI: "Filipos",
+  COL: "Colosas",
+
+  "1TH": "1 Tesalonica",
+  "2TH": "2 Tesalonica",
+  "1TI": "1 Timoteo",
+  "2TI": "2 Timoteo",
+
+  TIT: "Tito",
+  PHM: "Filemon",
+  HEB: "Hebreo",
+  HEBREO: "Hebreo",
+  JAS: "Santiago",
+  SANTIAGO: "Santiago",
+
+  "1PE": "1 Pedro",
+  "2PE": "2 Pedro",
+  "1JO": "1 Juan",
+  "2JO": "2 Juan",
+  "3JO": "3 Juan",
+
+  JUD: "Judas",
+
+  APO: "Apocalipsis",
+  APOC: "Apocalipsis",
+  REV: "Apocalipsis",
+  APOCALIPSIS: "Apocalipsis"
 };
 
 /* =====================================
@@ -570,7 +576,7 @@ function initializeBooks() {
 
   bookSelect.innerHTML = "";
 
-  books.forEach((book,index) => {
+  books.forEach((book, index) => {
 
     const option = document.createElement("option");
 
@@ -616,7 +622,7 @@ async function loadCurrentChapter() {
 
   isLoading = true;
 
-  verseText.textContent = "Loading Holy Bible...";
+  verseText.textContent = "Loading Bible...";
   message.textContent = "";
 
   const requestedBook = currentBook;
@@ -630,9 +636,7 @@ async function loadCurrentChapter() {
     const response = await fetch(url);
 
     if(!response.ok) {
-      throw new Error(
-        `Bible server returned HTTP ${response.status}`
-      );
+      throw new Error(`Bible server returned HTTP ${response.status}`);
     }
 
     const data = await response.json();
@@ -641,23 +645,24 @@ async function loadCurrentChapter() {
       throw new Error("Invalid Bible chapter response.");
     }
 
-    verses = data.verses.map((item,index) => ({
+    const loadedVerses = data.verses.map((item, index) => ({
       number: Number(item.verse || index + 1),
       text: String(item.text || "")
     })).filter(item => item.text.trim());
 
-    if(!verses.length) {
+    if(!loadedVerses.length) {
       throw new Error("No verses were found in this chapter.");
     }
 
-    /* Avoid displaying an old response if user changed chapters */
     if(
       requestedBook !== currentBook ||
       requestedChapter !== currentChapter
     ) return;
 
+    verses = loadedVerses;
+
     currentVerse = Math.min(
-      Math.max(currentVerse,1),
+      Math.max(currentVerse, 1),
       verses.length
     );
 
@@ -665,7 +670,7 @@ async function loadCurrentChapter() {
 
     verseSelect.innerHTML = "";
 
-    verses.forEach((verse,index) => {
+    verses.forEach((verse, index) => {
 
       const option = document.createElement("option");
 
@@ -680,7 +685,7 @@ async function loadCurrentChapter() {
 
   } catch(error) {
 
-    console.error("Bible API error:",error);
+    console.error("Bible API error:", error);
 
     verses = [];
 
@@ -812,6 +817,8 @@ async function previousVerse() {
 
     }
 
+    currentVerse = 1;
+
     await loadCurrentChapter();
 
     if(verses.length) {
@@ -838,7 +845,7 @@ async function nextChapter() {
 
   } else {
 
-    message.textContent = "You have reached the end of Revelation 22:21.";
+    message.textContent = "You have reached Apocalipsis 22:21.";
     return;
 
   }
@@ -932,8 +939,8 @@ async function searchReference() {
   const bookName = match[1]
     .trim()
     .toUpperCase()
-    .replace(/\./g,"")
-    .replace(/\s+/g," ");
+    .replace(/\./g, "")
+    .replace(/\s+/g, " ");
 
   const chapter = Number(match[2]);
   const verse = Number(match[3]);
@@ -958,6 +965,7 @@ async function searchReference() {
   const bookIndex = books.indexOf(book) + 1;
 
   if(
+    bookIndex < 1 ||
     chapter < 1 ||
     chapter > chapterCounts[bookIndex - 1]
   ) {
@@ -986,7 +994,8 @@ async function searchReference() {
 
     displayVerse();
 
-    message.textContent = "Verse number does not exist in this chapter.";
+    message.textContent =
+      "Verse number does not exist in this chapter.";
 
   }
 
@@ -994,7 +1003,7 @@ async function searchReference() {
 
 document
   .getElementById("referenceInput")
-  .addEventListener("keydown",event => {
+  .addEventListener("keydown", event => {
 
     if(event.key === "Enter") {
       searchReference();
@@ -1003,44 +1012,56 @@ document
   });
 
 /* =====================================
-   12. PRESENTATION CONTROLS
+   12. FULLSCREEN
 ===================================== */
 
-function toggleFullscreen() {
+async function toggleFullscreen() {
 
-  if(!document.fullscreenElement) {
+  try {
 
-    document.documentElement.requestFullscreen?.();
+    if(!document.fullscreenElement) {
 
-  } else {
+      await document.documentElement.requestFullscreen();
 
-    document.exitFullscreen?.();
+    } else {
+
+      await document.exitFullscreen();
+
+    }
+
+  } catch(error) {
+
+    message.textContent =
+      "Fullscreen is not available in this browser.";
 
   }
 
 }
 
-document.addEventListener("fullscreenchange",() => {
-
-  document.body.classList.toggle(
-    "fullscreen",
-    !!document.fullscreenElement
-  );
+document.addEventListener("fullscreenchange", () => {
 
   requestAnimationFrame(fitVerseText);
 
 });
 
+/* =====================================
+   13. FONT SIZE
+===================================== */
+
 function changeFont(amount) {
 
   baseFontSize = Math.min(
     90,
-    Math.max(18,baseFontSize + amount)
+    Math.max(18, baseFontSize + amount)
   );
 
   fitVerseText();
 
 }
+
+/* =====================================
+   14. VERSE NUMBERS
+===================================== */
 
 function toggleVerseNumbers() {
 
@@ -1049,6 +1070,10 @@ function toggleVerseNumbers() {
   displayVerse();
 
 }
+
+/* =====================================
+   15. COPY VERSE
+===================================== */
 
 async function copyVerse() {
 
@@ -1076,10 +1101,10 @@ async function copyVerse() {
 }
 
 /* =====================================
-   13. KEYBOARD SHORTCUTS
+   16. KEYBOARD SHORTCUTS
 ===================================== */
 
-document.addEventListener("keydown",event => {
+document.addEventListener("keydown", event => {
 
   if(
     event.target.tagName === "INPUT" ||
@@ -1098,14 +1123,14 @@ document.addEventListener("keydown",event => {
 
 });
 
-window.addEventListener("resize",() => {
+window.addEventListener("resize", () => {
 
   requestAnimationFrame(fitVerseText);
 
 });
 
 /* =====================================
-   14. START
+   17. START
 ===================================== */
 
 initializeBooks();
