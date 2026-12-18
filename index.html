@@ -21,8 +21,6 @@ html, body {
   font-family: Helvetica, Arial, sans-serif;
 }
 
-/* MAIN FULL-SCREEN LAYOUT */
-
 .app {
   width: 100%;
   height: 100vh;
@@ -41,21 +39,18 @@ main {
   justify-content: center;
 }
 
-/* BIBLE PRESENTATION */
-
-
 .presentation {
   width: min(100%, calc((100dvh - 110px) * 16 / 9));
   height: min(100%, calc((100vw - 20px) * 9 / 16));
   aspect-ratio: 16 / 9;
   position: relative;
-
   display: flex;
   flex-direction: column;
 
+  /* Adjusted to match your original screenshot */
   padding: calc(2% + 5px) 6%;
-  overflow: hidden;
 
+  overflow: hidden;
   border: none;
   border-radius: 0;
   box-shadow: none;
@@ -65,8 +60,6 @@ main {
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
-
-/* TOP LEFT BOOK REFERENCE */
 
 .reference {
   flex-shrink: 0;
@@ -80,8 +73,6 @@ main {
   color: white;
 }
 
-/* ANG DATING BIBLIA */
-
 .translation {
   flex-shrink: 0;
   width: 100%;
@@ -94,15 +85,10 @@ main {
   margin: 0 0 10px 0;
 }
 
-/* CENTERED BIBLE VERSE */
-
-
-
-
-
+/* BIBLE VERSE POSITION */
 .verse-area {
   position: absolute;
-  top: 21%;
+  top: 22.5%;
   left: 4.5%;
   width: 91%;
   height: 58%;
@@ -113,8 +99,7 @@ main {
   padding: 0;
 }
 
-
-
+/* ALL VERSE TEXT USES HELVETICA */
 .verse-text,
 .verse-text * {
   width: 100%;
@@ -138,7 +123,6 @@ main {
 }
 
 /* BOTTOM CONTROLS */
-
 .controls {
   width: 100%;
   flex-shrink: 0;
@@ -222,8 +206,7 @@ button:hover {
   min-height: 12px;
 }
 
-/* TRUE BROWSER FULLSCREEN */
-
+/* FULLSCREEN */
 body:fullscreen {
   width: 100%;
   height: 100%;
@@ -234,8 +217,7 @@ body:fullscreen .app {
   height: 100%;
 }
 
-/* SMALL SCREENS */
-
+/* MOBILE */
 @media(max-width: 650px) {
   .app {
     padding: 5px;
@@ -243,8 +225,8 @@ body:fullscreen .app {
   }
 
   .presentation {
-    border-radius: 18px;
-    padding: 4%;
+    border-radius: 0;
+    padding: calc(2% + 5px) 6%;
   }
 
   .reference {
@@ -304,8 +286,6 @@ body:fullscreen .app {
     </section>
   </main>
 
-  <!-- ALL CONTROLS AT THE BOTTOM -->
-
   <section class="controls">
 
     <div class="control-row">
@@ -331,37 +311,29 @@ body:fullscreen .app {
     <div class="control-row">
 
       <button onclick="previousChapter()">|&lt; Chapter</button>
-
       <button onclick="previousVerse()">&lt; Previous</button>
-
       <button class="yellow-button" onclick="nextVerse()">Next &gt;</button>
-
       <button onclick="nextChapter()">Chapter &gt;|</button>
 
       <button onclick="toggleFullscreen()">⛶ Full Screen</button>
-      
-<button onclick="document.getElementById('bgUpload').click()">
-  Change BG
-</button>
 
-<button onclick="resetBackground()">
-  Reset BG
-</button>
+      <button onclick="document.getElementById('bgUpload').click()">
+        Change BG
+      </button>
 
-<input
-  type="file"
-  id="bgUpload"
-  accept="image/*"
-  hidden
-  onchange="changeBackground(event)"
->
+      <button onclick="resetBackground()">Reset BG</button>
+
+      <input
+        type="file"
+        id="bgUpload"
+        accept="image/*"
+        hidden
+        onchange="changeBackground(event)"
+      >
 
       <button onclick="changeFont(-2)">A−</button>
-
       <button onclick="changeFont(2)">A+</button>
-
       <button onclick="copyVerse()">Copy Verse</button>
-
 
     </div>
 
@@ -381,10 +353,9 @@ const API_BASE = "https://api.getbible.net/v3";
 const TRANSLATION = "tagalog";
 
 /* =====================================
-   2. ALL 66 BIBLE BOOKS IN TAGALOG
-   Numeric IDs remain unchanged.
+   2. ALL 66 BIBLE BOOKS
+   ORIGINAL NUMERIC ORDER PRESERVED
 ===================================== */
-
 
 const books = [
   "Genesis",
@@ -455,7 +426,7 @@ const books = [
   "Apocalipsis"
 ];
 
-/* CHAPTER COUNTS - DO NOT CHANGE THE ORDER */
+/* CHAPTER COUNTS - KEEP ORIGINAL ORDER */
 
 const chapterCounts = [
   50,40,27,36,34,24,21,4,31,24,
@@ -483,28 +454,42 @@ const aliases = {
   JUDG: "Mga Hukom",
   RUT: "Ruth",
 
-  "1SA": "1 Samuel",
-  "2SA": "2 Samuel",
-  "1KI": "1 Mga Hari",
-  "2KI": "2 Mga Hari",
-  "1CH": "1 Cronica",
-  "2CH": "2 Cronica",
+  "1SA": "I Samuel",
+  "1 SAM": "I Samuel",
+  "I SAM": "I Samuel",
+  "2SA": "II Samuel",
+  "2 SAM": "II Samuel",
+  "II SAM": "II Samuel",
+
+  "1KI": "I Mga Hari",
+  "1 KINGS": "I Mga Hari",
+  "I KINGS": "I Mga Hari",
+  "2KI": "II Mga Hari",
+  "2 KINGS": "II Mga Hari",
+  "II KINGS": "II Mga Hari",
+
+  "1CH": "I Cronica",
+  "1 CHR": "I Cronica",
+  "I CHR": "I Cronica",
+  "2CH": "II Cronica",
+  "2 CHR": "II Cronica",
+  "II CHR": "II Cronica",
 
   EZR: "Esdras",
   NEH: "Nehemias",
   EST: "Ester",
   JOB: "Job",
-  PSA: "Mga Awit",
-  PS: "Mga Awit",
-  AWIT: "Mga Awit",
-  PRO: "Mga Kawikaan",
-  KAWIKAAN: "Mga Kawikaan",
+  PSA: "Awit",
+  PS: "Awit",
+  AWIT: "Awit",
+  PRO: "Kawikaan",
+  KAWIKAAN: "Kawikaan",
   ECC: "Eclesiastes",
-  SNG: "Awit ni Solomon",
+  SNG: "Awit ng mga awit",
 
   ISA: "Isaias",
   JER: "Jeremias",
-  LAM: "Mga Panaghoy",
+  LAM: "Panaghoy",
   EZK: "Ezekiel",
   EZE: "Ezekiel",
   DAN: "Daniel",
@@ -529,12 +514,23 @@ const aliases = {
   LUCAS: "Lucas",
   JOH: "Juan",
   JUAN: "Juan",
-  ACT: "Mga Gawa",
-  GAWA: "Mga Gawa",
+  ACT: "Gawa",
+  GAWA: "Gawa",
   ROM: "Roma",
 
-  "1CO": "1 Corinto",
-  "2CO": "2 Corinto",
+  "1CO": "I Corinto",
+  "1 COR": "I Corinto",
+  "1 CORINTO": "I Corinto",
+  "ICO": "I Corinto",
+  "I COR": "I Corinto",
+  "I CORINTO": "I Corinto",
+
+  "2CO": "II Corinto",
+  "2 COR": "II Corinto",
+  "2 CORINTO": "II Corinto",
+  "IICO": "II Corinto",
+  "II COR": "II Corinto",
+  "II CORINTO": "II Corinto",
 
   GAL: "Galacia",
   GALACIA: "Galacia",
@@ -549,10 +545,19 @@ const aliases = {
   PHI: "Filipos",
   COL: "Colosas",
 
-  "1TH": "1 Tesalonica",
-  "2TH": "2 Tesalonica",
-  "1TI": "1 Timoteo",
-  "2TI": "2 Timoteo",
+  "1TH": "I Tesalonica",
+  "1 TES": "I Tesalonica",
+  "I TES": "I Tesalonica",
+  "2TH": "II Tesalonica",
+  "2 TES": "II Tesalonica",
+  "II TES": "II Tesalonica",
+
+  "1TI": "I Timoteo",
+  "1 TIM": "I Timoteo",
+  "I TIM": "I Timoteo",
+  "2TI": "II Timoteo",
+  "2 TIM": "II Timoteo",
+  "II TIM": "II Timoteo",
 
   TIT: "Tito",
   PHM: "Filemon",
@@ -561,11 +566,22 @@ const aliases = {
   JAS: "Santiago",
   SANTIAGO: "Santiago",
 
-  "1PE": "1 Pedro",
-  "2PE": "2 Pedro",
-  "1JO": "1 Juan",
-  "2JO": "2 Juan",
-  "3JO": "3 Juan",
+  "1PE": "I Pedro",
+  "1 PED": "I Pedro",
+  "I PED": "I Pedro",
+  "2PE": "II Pedro",
+  "2 PED": "II Pedro",
+  "II PED": "II Pedro",
+
+  "1JO": "I Juan",
+  "1 JUAN": "I Juan",
+  "I JUAN": "I Juan",
+  "2JO": "II Juan",
+  "2 JUAN": "II Juan",
+  "II JUAN": "II Juan",
+  "3JO": "III Juan",
+  "3 JUAN": "III Juan",
+  "III JUAN": "III Juan",
 
   JUD: "Judas",
 
@@ -585,8 +601,8 @@ let currentVerse = 1;
 
 let verses = [];
 let isLoading = false;
-let showNumbers = true;
-let baseFontSize = 52;
+let showNumbers = false;
+let baseFontSize = 40;
 
 const bookSelect = document.getElementById("bookSelect");
 const chapterSelect = document.getElementById("chapterSelect");
@@ -735,12 +751,12 @@ async function loadCurrentChapter() {
    7. AUTOMATIC TEXT RESIZING
 ===================================== */
 
-
 function fitVerseText() {
-  if (!verseText.textContent.trim()) return;
 
-  const maxSize = 52;
-  const minSize = 22;
+  if(!verseText.textContent.trim()) return;
+
+  const maxSize = Math.min(baseFontSize, 40);
+  const minSize = 20;
 
   const availableWidth = verseArea.clientWidth;
   const availableHeight = verseArea.clientHeight;
@@ -749,19 +765,19 @@ function fitVerseText() {
 
   verseText.style.fontSize = size + "px";
 
-  // Never enlarge short verses beyond 52px.
-  // Automatically shrink long verses to fit.
   while (
     (
       verseText.scrollHeight > availableHeight ||
       verseText.scrollWidth > availableWidth
     ) && size > minSize
   ) {
+
     size--;
     verseText.style.fontSize = size + "px";
-  }
-}
 
+  }
+
+}
 
 /* =====================================
    8. DISPLAY VERSE
@@ -778,11 +794,7 @@ function displayVerse() {
   reference.textContent =
     `${books[currentBook - 1].toUpperCase()} ${currentChapter}:${selected.number}`;
 
-  verseText.innerHTML = "";
-
-  verseText.appendChild(
-    document.createTextNode(selected.text)
-  );
+  verseText.textContent = selected.text;
 
   bookSelect.value = currentBook;
   chapterSelect.value = currentChapter;
@@ -961,10 +973,10 @@ async function searchReference() {
   }
 
   const bookName = match[1]
-  .trim()
-  .toUpperCase()
-  .replace(/\./g, "")
-  .replace(/\s+/g, " ");
+    .trim()
+    .toUpperCase()
+    .replace(/\./g, "")
+    .replace(/\s+/g, " ");
 
   const chapter = Number(match[2]);
   const verse = Number(match[3]);
@@ -1075,8 +1087,8 @@ document.addEventListener("fullscreenchange", () => {
 function changeFont(amount) {
 
   baseFontSize = Math.min(
-    90,
-    Math.max(18, baseFontSize + amount)
+    40,
+    Math.max(20, baseFontSize + amount)
   );
 
   fitVerseText();
@@ -1084,19 +1096,7 @@ function changeFont(amount) {
 }
 
 /* =====================================
-   14. VERSE NUMBERS
-===================================== */
-
-function toggleVerseNumbers() {
-
-  showNumbers = !showNumbers;
-
-  displayVerse();
-
-}
-
-/* =====================================
-   15. COPY VERSE
+   14. COPY VERSE
 ===================================== */
 
 async function copyVerse() {
@@ -1125,7 +1125,7 @@ async function copyVerse() {
 }
 
 /* =====================================
-   16. KEYBOARD SHORTCUTS
+   15. KEYBOARD SHORTCUTS
 ===================================== */
 
 document.addEventListener("keydown", event => {
@@ -1154,28 +1154,28 @@ window.addEventListener("resize", () => {
 });
 
 /* =====================================
-   17. START
-===================================== */
-
-/* =====================================
-   CHANGE PRESENTATION BACKGROUND
+   16. CHANGE PRESENTATION BACKGROUND
 ===================================== */
 
 let customBackgroundURL = null;
 
-
 function changeBackground(event) {
+
   const file = event.target.files[0];
 
-  if (!file) return;
+  if(!file) return;
 
-  if (!file.type.startsWith("image/")) {
+  if(!file.type.startsWith("image/")) {
+
     message.textContent = "Please select an image.";
     return;
+
   }
 
-  if (customBackgroundURL) {
+  if(customBackgroundURL) {
+
     URL.revokeObjectURL(customBackgroundURL);
+
   }
 
   customBackgroundURL = URL.createObjectURL(file);
@@ -1188,15 +1188,18 @@ function changeBackground(event) {
   slide.style.backgroundRepeat = "no-repeat";
 
   message.textContent = "Background changed successfully!";
+
 }
 
-
 function resetBackground() {
+
   const slide = document.querySelector(".presentation");
 
-  if (customBackgroundURL) {
+  if(customBackgroundURL) {
+
     URL.revokeObjectURL(customBackgroundURL);
     customBackgroundURL = null;
+
   }
 
   slide.style.backgroundImage = "";
@@ -1204,10 +1207,14 @@ function resetBackground() {
   document.getElementById("bgUpload").value = "";
 
   message.textContent = "Default background restored.";
+
 }
 
-initializeBooks();
+/* =====================================
+   17. START
+===================================== */
 
+initializeBooks();
 loadCurrentChapter();
 
 </script>
