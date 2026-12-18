@@ -1,0 +1,65 @@
+<!doctype html><html lang="fil"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Ang Dating Biblia</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#stage{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;position:relative;container-type:size;
+ background:#0a1d4d url(images/bg.jpg) center/cover no-repeat;overflow:hidden}
+#panel{position:absolute;inset:4cqh 3cqw 8cqh;border-radius:5cqw;padding:2cqh 5cqw;box-sizing:border-box;
+ background:rgba(5,20,60,.55);border:.2cqw solid rgba(255,255,255,.35);overflow:hidden}
+#ref{font-size:6cqh;font-weight:700;text-shadow:0 .3cqh .8cqh #000}
+#ver{color:#ffe600;font-style:italic;font-size:4.5cqh;text-shadow:0 .3cqh .8cqh #000}
+#txt{font-weight:700;text-align:center;margin-top:3cqh;line-height:1.2;text-shadow:0 .4cqh 1cqh #000}
+#bar{display:flex;gap:8px;width:100%;max-width:700px;padding:8px;box-sizing:border-box}
+input{flex:1;min-width:0;font-size:18px;padding:10px}button{font-size:16px;padding:10px 12px}
+@media (min-aspect-ratio:16/9){body{flex-direction:row}#bar{flex-direction:column;width:auto}}
+:fullscreen #bar{position:fixed;bottom:0;left:0;right:0;max-width:none;opacity:0;background:#000a}
+:fullscreen #bar:hover,:fullscreen #bar:focus-within{opacity:1}
+</style></head><body>
+<div id="stage"><div id="panel"><div id="ref"></div><div id="ver">ANG DATING BIBLIA</div>
+<div id="txt">Type a verse, e.g. Efeso 4:32</div></div></div>
+<div id="bar"><input id="q" placeholder="efe 4:32" autocomplete="off" autocapitalize="off" enterkeyhint="go">
+<button id="prev">Previous</button><button id="next">Next</button><button id="fs">⛶</button></div>
+<script>
+const TL=["Genesis","Exodo","Levitico","Mga Bilang","Deuteronomio","Josue","Mga Hukom","Ruth","1 Samuel","2 Samuel","1 Mga Hari","2 Mga Hari","1 Mga Cronica","2 Mga Cronica","Ezra","Nehemias","Esther","Job","Mga Awit","Mga Kawikaan","Eclesiastes","Awit ng mga Awit","Isaias","Jeremias","Mga Panaghoy","Ezekiel","Daniel","Oseas","Joel","Amos","Abdias","Jonas","Mikas","Nahum","Habacuc","Sofonias","Hagai","Zacarias","Malaquias","Mateo","Marcos","Lucas","Juan","Mga Gawa","Roma","1 Corinto","2 Corinto","Galacia","Efeso","Filipos","Colosas","1 Tesalonica","2 Tesalonica","1 Timoteo","2 Timoteo","Tito","Filemon","Hebreo","Santiago","1 Pedro","2 Pedro","1 Juan","2 Juan","3 Juan","Judas","Apocalipsis"];
+const EN=["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
+const n=s=>s.toLowerCase().replace(/[\s.]/g,"");
+let V=[],map={},pos=0,end=0;
+const $=id=>document.getElementById(id);
+fetch("bible.json").then(r=>r.json()).then(d=>{V=d;d.forEach((x,i)=>map[x[0]+":"+x[1]+":"+x[2]]=i)});
+function find(s){
+  const m=s.trim().match(/^(\d?\s*[a-zñ.\s]*?)\s*(\d+)(?:\s*[:.\s]\s*(\d+))?(?:\s*-\s*(\d+))?$/i);
+  if(!m||!m[1]) return null;
+  const q=n(m[1]);let b=TL.findIndex(x=>n(x).startsWith(q));
+  if(b<0)b=EN.findIndex(x=>n(x).startsWith(q));
+  if(b<0)return null;
+  const c=+m[2],v=m[3]?+m[3]:1,e=m[4]?+m[4]:v;
+  const i=map[(b+1)+":"+c+":"+v];
+  if(i===undefined)return null;
+  let j=i;while(j+1<V.length&&V[j+1][0]===b+1&&V[j+1][1]===c&&V[j+1][2]<=e)j++;
+  return[i,j];
+}
+function show(i,j){
+  if(i<0||i>=V.length)return;pos=i;end=j??i;
+  const x=V[i],y=V[end];
+  $("ref").textContent=TL[x[0]-1].toUpperCase()+" "+x[1]+":"+x[2]+(end>i?"-"+y[2]:"");
+  $("txt").textContent=V.slice(i,end+1).map(z=>end>i?z[2]+" "+z[3]:z[3]).join(" ");
+  fit();
+}
+function fit(){
+  const t=$("txt"),p=$("panel");let f=14;t.style.fontSize=f+"cqh";
+  while(f>2&&t.offsetTop+t.scrollHeight>p.clientHeight-8){f-=.3;t.style.fontSize=f+"cqh"}
+}
+$("q").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){const r=find($("q").value);r?show(r[0],r[1]):($("txt").textContent="Verse not found");$("q").select()}
+});
+$("next").onclick=()=>show(end+1);$("prev").onclick=()=>show(pos-1);
+$("fs").onclick=()=>document.documentElement.requestFullscreen?.();
+document.addEventListener("keydown",e=>{
+  if(document.activeElement===$("q"))return;
+  if(e.key==="ArrowRight")show(end+1);
+  if(e.key==="ArrowLeft")show(pos-1);
+  if(e.key==="/"||e.key==="Enter"){e.preventDefault();$("q").focus()}
+});
+addEventListener("resize",fit);
+</script></body></html>
