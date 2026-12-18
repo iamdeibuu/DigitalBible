@@ -1,98 +1,987 @@
-<!doctype html><html lang="fil"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Ang Dating Biblia</title>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ang Dating Biblia | Bible Presentation</title>
+
 <style>
-html,body{margin:0;height:100%;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
-body{display:flex;flex-direction:column;align-items:center;justify-content:center}
-#stage{width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;position:relative;container-type:size;
- background:#0a1d4d url(images/bg.jpg) center/cover no-repeat;overflow:hidden}
-#panel{position:absolute;inset:4cqh 3cqw 8cqh;border-radius:5cqw;padding:2cqh 5cqw;box-sizing:border-box;
- background:rgba(5,20,60,.55);border:.2cqw solid rgba(255,255,255,.35);overflow:hidden}
-#ref{font-size:6cqh;font-weight:700;text-shadow:0 .3cqh .8cqh #000}
-#ver{color:#ffe600;font-style:italic;font-size:4.5cqh;text-shadow:0 .3cqh .8cqh #000}
-#txt{font-weight:700;text-align:center;margin-top:3cqh;line-height:1.2;text-shadow:0 .4cqh 1cqh #000}
-#bar{display:flex;gap:8px;width:100%;max-width:700px;padding:8px;box-sizing:border-box}
-input{flex:1;min-width:0;font-size:18px;padding:10px}button{font-size:16px;padding:10px 12px}
-@media (min-aspect-ratio:16/9){body{flex-direction:row}#bar{flex-direction:column;width:auto}}
-:fullscreen #bar{position:fixed;bottom:0;left:0;right:0;max-width:none;opacity:0;background:#000a}
-:fullscreen #bar:hover,:fullscreen #bar:focus-within{opacity:1}
-</style></head><body>
-<div id="stage"><div id="panel"><div id="ref"></div><div id="ver">ANG DATING BIBLIA</div>
-<div id="txt">Loading Bible...</div></div></div>
-<div id="bar"><input id="q" placeholder="efe 4:32" autocomplete="off" autocapitalize="off" enterkeyhint="go">
-<button id="prev">Previous</button><button id="next">Next</button><button id="fs">⛶</button></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+:root {
+  --blue: #0639b9;
+  --navy: #061a42;
+  --yellow: #fff52e;
+  --white: #fff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, Helvetica, sans-serif;
+  color: white;
+  background:
+    radial-gradient(ellipse at 50% 20%, #1555cf 0%, transparent 60%),
+    linear-gradient(135deg, #062c9c, #0872e9);
+}
+
+header {
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.logo span { color: var(--yellow); }
+
+.status {
+  font-size: 12px;
+  color: #dbe8ff;
+}
+
+main {
+  width: min(1500px, 96%);
+  margin: 12px auto 30px;
+}
+
+.presentation {
+  min-height: 590px;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 25px 6%;
+  border-radius: 48px;
+  border: 2px solid rgba(190, 190, 190, .55);
+  background:
+    linear-gradient(rgba(3, 19, 54, .93), rgba(3, 19, 54, .94)),
+    url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800") center/cover;
+  box-shadow: 0 15px 45px rgba(0,0,0,.25);
+  overflow: hidden;
+}
+
+.reference {
+  font-size: clamp(26px, 4vw, 48px);
+  font-weight: 800;
+  margin-bottom: 4px;
+  letter-spacing: .5px;
+}
+
+.translation {
+  color: var(--yellow);
+  font-size: clamp(18px, 2.5vw, 30px);
+  font-weight: 800;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+
+.verse-area {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0 0 20px;
+}
+
+.verse-text {
+  width: 100%;
+  text-align: center;
+  font-size: clamp(24px, 4vw, 48px);
+  line-height: 1.35;
+  font-weight: 700;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.verse-number {
+  color: var(--yellow);
+  font-size: .65em;
+  vertical-align: super;
+  margin-right: 5px;
+}
+
+.loading {
+  font-size: 24px;
+  color: #d9e7ff;
+  text-align: center;
+  padding: 40px;
+}
+
+.controls {
+  background: rgba(2, 19, 54, .9);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 18px;
+}
+
+.search-row {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+input, select, button {
+  font: inherit;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 7px;
+  padding: 11px 13px;
+}
+
+input, select {
+  background: #102c5c;
+  color: white;
+  outline: none;
+}
+
+input::placeholder { color: #b7c9e8; }
+
+#referenceInput {
+  flex: 1;
+  min-width: 180px;
+}
+
+button {
+  cursor: pointer;
+  color: white;
+  background: #174aa7;
+  font-weight: 700;
+  transition: .2s;
+}
+
+button:hover {
+  background: #2865d4;
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.yellow-button {
+  background: #d9c900;
+  color: #101b30;
+}
+
+.yellow-button:hover { background: #fff12d; }
+
+.select-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.select-row select { width: 100%; }
+
+.navigation {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.navigation button {
+  min-width: 105px;
+}
+
+.tools {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.tools button {
+  background: #091b3c;
+  border-color: #65799e;
+  font-size: 13px;
+}
+
+.message {
+  text-align: center;
+  color: #ffdf78;
+  font-size: 13px;
+  margin-top: 12px;
+  min-height: 18px;
+}
+
+footer {
+  text-align: center;
+  color: #c4d5f5;
+  font-size: 12px;
+  padding: 22px;
+}
+
+body.fullscreen header,
+body.fullscreen .controls,
+body.fullscreen footer {
+  display: none;
+}
+
+body.fullscreen main {
+  width: 100%;
+  margin: 0;
+}
+
+body.fullscreen .presentation {
+  min-height: 100vh;
+  height: 100vh;
+  border-radius: 0;
+  border: none;
+  padding: 5vh 7%;
+}
+
+body.fullscreen .verse-text {
+  font-size: clamp(28px, 5vw, 65px);
+}
+
+@media(max-width: 650px) {
+  .presentation {
+    min-height: 470px;
+    border-radius: 24px;
+    padding: 22px;
+  }
+
+  .select-row {
+    grid-template-columns: 1fr;
+  }
+
+  .navigation button {
+    flex: 1;
+    min-width: 90px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">HOLY BIBLE <span>ADB 1905</span></div>
+  <div class="status" id="status">Connecting to Bible database...</div>
+</header>
+
+<main>
+
+  <section class="presentation" id="presentation">
+
+    <div class="reference" id="reference">GENESIS 1:1</div>
+
+    <div class="translation">ANG DATING BIBLIA</div>
+
+    <div class="verse-area">
+      <div class="verse-text" id="verseText">
+        <div class="loading">Loading Holy Bible...</div>
+      </div>
+    </div>
+
+  </section>
+
+  <section class="controls">
+
+    <div class="search-row">
+      <input
+        id="referenceInput"
+        type="text"
+        placeholder="Enter Bible reference (e.g. EFE 4:32)"
+        autocomplete="off"
+      >
+      <button class="yellow-button" onclick="searchReference()">
+        SEARCH
+      </button>
+    </div>
+
+    <div class="select-row">
+
+      <select id="bookSelect" onchange="changeBook()">
+        <option value="1">Genesis</option>
+      </select>
+
+      <select id="chapterSelect" onchange="changeChapter()">
+        <option value="1">Chapter 1</option>
+      </select>
+
+      <select id="verseSelect" onchange="changeVerse()">
+        <option value="1">Verse 1</option>
+      </select>
+
+    </div>
+
+    <div class="navigation">
+      <button onclick="previousChapter()">|&lt; Previous Chapter</button>
+      <button onclick="previousVerse()">&lt; Previous</button>
+      <button class="yellow-button" onclick="nextVerse()">Next &gt;</button>
+      <button onclick="nextChapter()">Next Chapter &gt;|</button>
+    </div>
+
+    <div class="tools">
+      <button onclick="toggleFullscreen()">⛶ Full Screen</button>
+      <button onclick="changeFont(-2)">A−</button>
+      <button onclick="changeFont(2)">A+</button>
+      <button onclick="copyVerse()">Copy Verse</button>
+      <button onclick="toggleVerseNumbers()">Verse Numbers</button>
+      <button onclick="loadCurrentChapter()">Reload Chapter</button>
+    </div>
+
+    <div class="message" id="message"></div>
+
+  </section>
+
+</main>
+
+<footer>
+  ANG DATING BIBLIA (1905) · 66 BOOKS · OLD AND NEW TESTAMENT
+  <br><br>
+  Scripture source: GetBible / CrossWire SWORD
+</footer>
+
 <script>
-const TL=["Genesis","Exodo","Levitico","Mga Bilang","Deuteronomio","Josue","Mga Hukom","Ruth","1 Samuel","2 Samuel","1 Mga Hari","2 Mga Hari","1 Mga Cronica","2 Mga Cronica","Ezra","Nehemias","Esther","Job","Mga Awit","Mga Kawikaan","Eclesiastes","Awit ng mga Awit","Isaias","Jeremias","Mga Panaghoy","Ezekiel","Daniel","Oseas","Joel","Amos","Abdias","Jonas","Mikas","Nahum","Habacuc","Sofonias","Hagai","Zacarias","Malaquias","Mateo","Marcos","Lucas","Juan","Mga Gawa","Roma","1 Corinto","2 Corinto","Galacia","Efeso","Filipos","Colosas","1 Tesalonica","2 Tesalonica","1 Timoteo","2 Timoteo","Tito","Filemon","Hebreo","Santiago","1 Pedro","2 Pedro","1 Juan","2 Juan","3 Juan","Judas","Apocalipsis"];
-const EN=["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
-const $=id=>document.getElementById(id);
-const n=s=>s.toLowerCase().replace(/[\s.]/g,"");
-let db,C,cur=null;
-function q(sql,p){const st=db.prepare(sql);st.bind(p);const r=[];while(st.step())r.push(st.get());st.free();return r}
-const clean=t=>String(t||"").replace(/<[^>]+>/g,"").replace(/\{[^}]*\}/g,"").replace(/\s+/g," ").trim();
-async function init(){
-  try{
-    const SQL=await initSqlJs({locateFile:x=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+x});
-    const res=await fetch("bible.db");
-    if(!res.ok)throw new Error("bible.db not found in the repo");
-    db=new SQL.Database(new Uint8Array(await res.arrayBuffer()));
-    const tabs=q("SELECT name FROM sqlite_master WHERE type='table'",[]).map(r=>r[0]);
-    const found=[];
-    for(const t of tabs){
-      const cols=q('PRAGMA table_info("'+t+'")',[]).map(r=>r[1]);
-      const ix=re=>cols.find(k=>re.test(k.toLowerCase()));
-      const b=ix(/^(book|booknumber|book_number|bookid|book_id|b)$/),c=ix(/^(chapter|chapternumber|chapter_number|c)$/),
-            v=ix(/^(verse|versenumber|verse_number|v)$/),x=ix(/^(scripture|text|content|versetext|verse_text|body)$/);
-      if(b&&c&&v&&x)found.push({t,b,c,v,x});
+
+/* =========================================
+   BIBLE DATABASE CONFIGURATION
+========================================= */
+
+const API_BASE = "https://api.getbible.net/v3/tagalog";
+
+const books = [
+  "Genesis","Exodus","Leviticus","Numbers","Deuteronomy",
+  "Joshua","Judges","Ruth","1 Samuel","2 Samuel",
+  "1 Kings","2 Kings","1 Chronicles","2 Chronicles",
+  "Ezra","Nehemiah","Esther","Job","Psalms","Proverbs",
+  "Ecclesiastes","Song of Solomon","Isaiah","Jeremiah",
+  "Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos",
+  "Obadiah","Jonah","Micah","Nahum","Habakkuk",
+  "Zephaniah","Haggai","Zechariah","Malachi",
+  "Matthew","Mark","Luke","John","Acts","Romans",
+  "1 Corinthians","2 Corinthians","Galatians","Ephesians",
+  "Philippians","Colossians","1 Thessalonians",
+  "2 Thessalonians","1 Timothy","2 Timothy","Titus",
+  "Philemon","Hebrews","James","1 Peter","2 Peter",
+  "1 John","2 John","3 John","Jude","Revelation"
+];
+
+/* Chapter counts for all 66 books */
+const chapterCounts = [
+  50,40,27,36,34,24,21,4,31,24,
+  22,25,29,36,10,13,10,42,150,31,
+  12,8,66,52,5,48,12,14,3,9,
+  1,4,7,3,3,3,2,14,4,
+  28,16,24,21,28,16,16,13,6,6,
+  4,4,5,3,6,4,3,1,13,5,
+  5,3,5,1,1,1,22
+];
+
+/* Reference abbreviations and common alternatives */
+const aliases = {
+  "GEN":"Genesis", "GENESIS":"Genesis",
+  "EXO":"Exodus", "EXODUS":"Exodus",
+  "LEV":"Leviticus", "LEVITICUS":"Leviticus",
+  "NUM":"Numbers", "NUMBERS":"Numbers",
+  "DEU":"Deuteronomy", "DEUT":"Deuteronomy",
+  "JOS":"Joshua", "JOSH":"Joshua",
+  "JDG":"Judges", "JUDG":"Judges",
+  "RUT":"Ruth", "RUTH":"Ruth",
+  "1SA":"1 Samuel", "2SA":"2 Samuel",
+  "1KI":"1 Kings", "2KI":"2 Kings",
+  "1CH":"1 Chronicles", "2CH":"2 Chronicles",
+  "EZR":"Ezra", "NEH":"Nehemiah",
+  "EST":"Esther", "JOB":"Job",
+  "PSA":"Psalms", "PS":"Psalms", "PSALM":"Psalms",
+  "PRO":"Proverbs", "PROV":"Proverbs",
+  "ECC":"Ecclesiastes", "SONG":"Song of Solomon",
+  "ISA":"Isaiah", "JER":"Jeremiah",
+  "LAM":"Lamentations", "EZK":"Ezekiel",
+  "EZE":"Ezekiel", "DAN":"Daniel",
+  "HOS":"Hosea", "JOE":"Joel", "AMO":"Amos",
+  "OBA":"Obadiah", "JON":"Jonah", "MIC":"Micah",
+  "NAH":"Nahum", "HAB":"Habakkuk",
+  "ZEP":"Zephaniah", "HAG":"Haggai",
+  "ZEC":"Zechariah", "MAL":"Malachi",
+  "MAT":"Matthew", "MATT":"Matthew", "MATEO":"Matthew",
+  "MAR":"Mark", "MARC":"Mark", "LUK":"Luke",
+  "LUC":"Luke", "JOH":"John", "JUAN":"John",
+  "ACT":"Acts", "GWA":"Acts",
+  "ROM":"Romans", "ROMA":"Romans",
+  "1CO":"1 Corinthians", "2CO":"2 Corinthians",
+  "GAL":"Galatians", "GAL":"Galatians",
+  "EFE":"Ephesians", "EFESO":"Ephesians",
+  "EPH":"Ephesians", "PHI":"Philippians",
+  "FIL":"Philippians", "COL":"Colossians",
+  "1TH":"1 Thessalonians", "2TH":"2 Thessalonians",
+  "1TI":"1 Timothy", "2TI":"2 Timothy",
+  "TIT":"Titus", "PHM":"Philemon",
+  "HEB":"Hebrews", "HEB":"Hebrews",
+  "JAS":"James", "SAN":"James", "SANTIAGO":"James",
+  "1PE":"1 Peter", "2PE":"2 Peter",
+  "1JO":"1 John", "2JO":"2 John", "3JO":"3 John",
+  "JUD":"Jude", "JUDAS":"Jude",
+  "REV":"Revelation", "APO":"Revelation",
+  "APOC":"Revelation", "APOCALIPSIS":"Revelation"
+};
+
+/* Additional Tagalog book names */
+Object.assign(aliases, {
+  "AWIT":"Psalms",
+  "KAWIKAAN":"Proverbs",
+  "MANGANGARAL":"Ecclesiastes",
+  "ISAIAS":"Isaiah",
+  "JEREMIAS":"Jeremiah",
+  "PANAGHOY":"Lamentations",
+  "MATEO":"Matthew",
+  "MARCOS":"Mark",
+  "LUCAS":"Luke",
+  "JUAN":"John",
+  "GAWA":"Acts",
+  "ROMA":"Romans",
+  "GALACIA":"Galatians",
+  "GALATIA":"Galatians",
+  "EFESIOS":"Ephesians",
+  "FILIPOS":"Philippians",
+  "COLOSAS":"Colossians",
+  "HEBREO":"Hebrews",
+  "SANTIAGO":"James"
+});
+
+/* =========================================
+   APPLICATION STATE
+========================================= */
+
+let currentBook = 1;
+let currentChapter = 1;
+let currentVerse = 1;
+
+let verses = [];
+let showNumbers = true;
+let fontSize = 42;
+let isLoading = false;
+
+const bookSelect = document.getElementById("bookSelect");
+const chapterSelect = document.getElementById("chapterSelect");
+const verseSelect = document.getElementById("verseSelect");
+const verseText = document.getElementById("verseText");
+const reference = document.getElementById("reference");
+const status = document.getElementById("status");
+const message = document.getElementById("message");
+
+/* =========================================
+   INITIALIZE SELECTORS
+========================================= */
+
+function initializeBooks() {
+  bookSelect.innerHTML = "";
+
+  books.forEach((book, index) => {
+    const option = document.createElement("option");
+    option.value = index + 1;
+    option.textContent = book;
+    bookSelect.appendChild(option);
+  });
+
+  initializeChapters();
+}
+
+function initializeChapters() {
+  const count = chapterCounts[currentBook - 1];
+
+  chapterSelect.innerHTML = "";
+
+  for (let i = 1; i <= count; i++) {
+    const option = document.createElement("option");
+    option.value = i;
+    option.textContent = "Chapter " + i;
+    chapterSelect.appendChild(option);
+  }
+
+  chapterSelect.value = currentChapter;
+}
+
+/* =========================================
+   LOAD BIBLE CHAPTER
+========================================= */
+
+async function loadCurrentChapter() {
+
+  if (isLoading) return;
+
+  isLoading = true;
+
+  status.textContent = "Loading Scripture...";
+  verseText.textContent = "Loading Bible chapter...";
+  message.textContent = "";
+
+  const book = currentBook;
+  const chapter = currentChapter;
+
+  try {
+
+    let data;
+
+    const urls = [
+      `${API_BASE}/${book}/${chapter}.json`,
+      `https://api.getbible.net/v2/tagalog/${book}/${chapter}.json`
+    ];
+
+    let lastError;
+
+    for (const url of urls) {
+      try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        data = await response.json();
+        break;
+
+      } catch (error) {
+        lastError = error;
+      }
     }
-    C=found.find(p=>/verses$/i.test(p.t))||found[0];
-    if(!C)throw new Error("No Bible table in bible.db");
-    $("txt").textContent="Type a verse, e.g. Efeso 4:32";
-  }catch(e){$("txt").textContent="Error: "+e.message}
+
+    if (!data) {
+      throw lastError || new Error("No Bible data received.");
+    }
+
+    const rawVerses = Array.isArray(data.verses)
+      ? data.verses
+      : Array.isArray(data)
+        ? data
+        : [];
+
+    if (!rawVerses.length) {
+      throw new Error("No verses found in the returned chapter.");
+    }
+
+    verses = rawVerses.map((item, index) => ({
+      number: Number(item.verse || item.name || item.verse_number || index + 1),
+      text: item.text || item.content || ""
+    })).filter(item => item.text);
+
+    if (!verses.length) {
+      throw new Error("The chapter contains no readable verse text.");
+    }
+
+    currentVerse = Math.min(
+      Math.max(1, currentVerse),
+      verses.length
+    );
+
+    bookSelect.value = currentBook;
+    initializeChapters();
+    verseSelect.innerHTML = "";
+
+    verses.forEach((verse, index) => {
+      const option = document.createElement("option");
+      option.value = index + 1;
+      option.textContent = "Verse " + (index + 1);
+      verseSelect.appendChild(option);
+    });
+
+    verseSelect.value = currentVerse;
+
+    displayVerse();
+
+    status.textContent = "Bible database connected";
+    message.textContent =
+      `${books[currentBook - 1]} ${currentChapter} loaded successfully.`;
+
+  } catch (error) {
+
+    console.error("Bible loading error:", error);
+
+    verses = [];
+
+    verseText.textContent =
+      "Unable to load this Bible chapter. Please check your internet connection and try again.";
+
+    status.textContent = "Bible database unavailable";
+
+    message.textContent =
+      "Connection error: " + error.message;
+
+  } finally {
+    isLoading = false;
+  }
 }
-function get(b,c,v1,v2){
-  return q('SELECT "'+C.v+'","'+C.x+'" FROM "'+C.t+'" WHERE "'+C.b+'"=? AND "'+C.c+'"=? AND "'+C.v+'" BETWEEN ? AND ? ORDER BY "'+C.v+'"',[b,c,v1,v2]);
+
+/* =========================================
+   DISPLAY CURRENT VERSE
+========================================= */
+
+function displayVerse() {
+
+  if (!verses.length) return;
+
+  const selected = verses[currentVerse - 1];
+
+  if (!selected) return;
+
+  reference.textContent =
+    `${books[currentBook - 1].toUpperCase()} ${currentChapter}:${selected.number}`;
+
+  verseText.innerHTML = "";
+
+  if (showNumbers) {
+    const number = document.createElement("span");
+    number.className = "verse-number";
+    number.textContent = selected.number;
+    verseText.appendChild(number);
+  }
+
+  verseText.appendChild(
+    document.createTextNode(selected.text)
+  );
+
+  verseSelect.value = currentVerse;
+  bookSelect.value = currentBook;
+  chapterSelect.value = currentChapter;
+
+  document.title =
+    reference.textContent + " | Ang Dating Biblia";
+
 }
-function show(b,c,v1,v2){
-  const rows=get(b,c,v1,v2);
-  if(!rows.length)return false;
-  const a=rows[0][0],z=rows[rows.length-1][0];
-  cur={b,c,v1:a,v2:z};
-  $("ref").textContent=(TL[b-1]||"Book "+b).toUpperCase()+" "+c+":"+a+(z>a?"-"+z:"");
-  $("txt").textContent=rows.map(r=>rows.length>1?r[0]+" "+clean(r[1]):clean(r[1])).join(" ");
-  fit();return true;
+
+/* =========================================
+   VERSE NAVIGATION
+========================================= */
+
+async function nextVerse() {
+
+  if (!verses.length) return;
+
+  if (currentVerse < verses.length) {
+    currentVerse++;
+    displayVerse();
+  } else {
+    await nextChapter();
+  }
+
 }
-function parse(s){
-  const m=s.trim().match(/^(\d?\s*[a-zñ.\s]*?)\s*(\d+)(?:\s*[:.\s]\s*(\d+))?(?:\s*-\s*(\d+))?$/i);
-  if(!m||!m[1])return null;
-  const k=n(m[1]);let b=TL.findIndex(x=>n(x).startsWith(k));
-  if(b<0)b=EN.findIndex(x=>n(x).startsWith(k));
-  if(b<0)return null;
-  const v=m[3]?+m[3]:1;
-  return[b+1,+m[2],v,m[4]?+m[4]:v];
+
+async function previousVerse() {
+
+  if (!verses.length) return;
+
+  if (currentVerse > 1) {
+    currentVerse--;
+    displayVerse();
+  } else {
+    if (currentChapter > 1) {
+      currentChapter--;
+    } else if (currentBook > 1) {
+      currentBook--;
+      currentChapter = chapterCounts[currentBook - 1];
+    } else {
+      return;
+    }
+
+    currentVerse = 1;
+    await loadCurrentChapter();
+
+    if (verses.length) {
+      currentVerse = verses.length;
+      displayVerse();
+    }
+  }
+
 }
-function next(){if(!cur)return;const{b,c,v2}=cur;show(b,c,v2+1,v2+1)||show(b,c+1,1,1)||show(b+1,1,1,1)}
-function prev(){
-  if(!cur)return;const{b,c,v1}=cur;
-  if(v1>1&&show(b,c,v1-1,v1-1))return;
-  const lastV=(bb,cc)=>q('SELECT MAX("'+C.v+'") FROM "'+C.t+'" WHERE "'+C.b+'"=? AND "'+C.c+'"=?',[bb,cc])[0][0];
-  if(c>1){const l=lastV(b,c-1);if(l)show(b,c-1,l,l);return}
-  if(b>1){const lc=q('SELECT MAX("'+C.c+'") FROM "'+C.t+'" WHERE "'+C.b+'"=?',[b-1])[0][0];const l=lastV(b-1,lc);if(l)show(b-1,lc,l,l)}
+
+async function nextChapter() {
+
+  if (currentChapter < chapterCounts[currentBook - 1]) {
+    currentChapter++;
+  } else if (currentBook < 66) {
+    currentBook++;
+    currentChapter = 1;
+  } else {
+    message.textContent = "You have reached Revelation 22.";
+    return;
+  }
+
+  currentVerse = 1;
+
+  await loadCurrentChapter();
+
 }
-function fit(){
-  const t=$("txt"),p=$("panel");let f=14;t.style.fontSize=f+"cqh";
-  while(f>2&&t.offsetTop+t.scrollHeight>p.clientHeight-8){f-=.3;t.style.fontSize=f+"cqh"}
+
+async function previousChapter() {
+
+  if (currentChapter > 1) {
+    currentChapter--;
+  } else if (currentBook > 1) {
+    currentBook--;
+    currentChapter = chapterCounts[currentBook - 1];
+  } else {
+    return;
+  }
+
+  currentVerse = 1;
+
+  await loadCurrentChapter();
+
 }
-$("q").addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&db){const p=parse($("q").value);if(!(p&&show(...p)))$("txt").textContent="Verse not found";$("q").select()}
+
+/* =========================================
+   SELECTOR EVENTS
+========================================= */
+
+async function changeBook() {
+
+  currentBook = Number(bookSelect.value);
+  currentChapter = 1;
+  currentVerse = 1;
+
+  initializeChapters();
+
+  await loadCurrentChapter();
+
+}
+
+async function changeChapter() {
+
+  currentChapter = Number(chapterSelect.value);
+  currentVerse = 1;
+
+  await loadCurrentChapter();
+
+}
+
+function changeVerse() {
+
+  currentVerse = Number(verseSelect.value);
+
+  displayVerse();
+
+}
+
+/* =========================================
+   REFERENCE SEARCH
+========================================= */
+
+function searchReference() {
+
+  const input = document
+    .getElementById("referenceInput")
+    .value.trim();
+
+  if (!input) {
+    message.textContent = "Please enter a Bible reference.";
+    return;
+  }
+
+  /*
+    Examples:
+    GEN 1:1
+    Genesis 1:1
+    EFE 4:32
+    Efeso 4:32
+    APOC 22:21
+    Revelation 22:21
+  */
+
+  const match = input.match(
+    /^(.+?)\s+(\d+)\s*:\s*(\d+)$/
+  );
+
+  if (!match) {
+    message.textContent =
+      "Invalid reference. Example: EFE 4:32";
+    return;
+  }
+
+  let bookName = match[1]
+    .trim()
+    .toUpperCase()
+    .replace(/\./g, "")
+    .replace(/\s+/g, " ");
+
+  const chapter = Number(match[2]);
+  const verse = Number(match[3]);
+
+  /* Match full names or abbreviations */
+  let book = aliases[bookName];
+
+  if (!book) {
+    book = books.find(
+      name => name.toUpperCase() === bookName
+    );
+  }
+
+  if (!book) {
+
+    /* Also allow partial name matches */
+    book = books.find(
+      name => name.toUpperCase().startsWith(bookName)
+    );
+
+  }
+
+  if (!book) {
+    message.textContent =
+      "Book not recognized. Please check the book name.";
+    return;
+  }
+
+  const bookIndex = books.indexOf(book) + 1;
+
+  if (
+    chapter < 1 ||
+    chapter > chapterCounts[bookIndex - 1]
+  ) {
+    message.textContent = "Invalid chapter number.";
+    return;
+  }
+
+  if (verse < 1) {
+    message.textContent = "Invalid verse number.";
+    return;
+  }
+
+  currentBook = bookIndex;
+  currentChapter = chapter;
+  currentVerse = verse;
+
+  loadCurrentChapter();
+
+}
+
+document
+  .getElementById("referenceInput")
+  .addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      searchReference();
+    }
+  });
+
+/* =========================================
+   PRESENTATION TOOLS
+========================================= */
+
+function toggleFullscreen() {
+
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.();
+    document.body.classList.add("fullscreen");
+  } else {
+    document.exitFullscreen?.();
+    document.body.classList.remove("fullscreen");
+  }
+
+}
+
+document.addEventListener("fullscreenchange", () => {
+  document.body.classList.toggle(
+    "fullscreen",
+    !!document.fullscreenElement
+  );
 });
-$("next").onclick=next;$("prev").onclick=prev;
-$("fs").onclick=()=>document.documentElement.requestFullscreen?.();
-document.addEventListener("keydown",e=>{
-  if(document.activeElement===$("q"))return;
-  if(e.key==="ArrowRight")next();
-  if(e.key==="ArrowLeft")prev();
-  if(e.key==="/"||e.key==="Enter"){e.preventDefault();$("q").focus()}
+
+function changeFont(amount) {
+
+  fontSize = Math.min(
+    90,
+    Math.max(18, fontSize + amount)
+  );
+
+  verseText.style.fontSize = fontSize + "px";
+
+}
+
+function toggleVerseNumbers() {
+
+  showNumbers = !showNumbers;
+
+  displayVerse();
+
+}
+
+async function copyVerse() {
+
+  if (!verses.length) return;
+
+  const selected = verses[currentVerse - 1];
+
+  const text =
+    reference.textContent + "\n" +
+    selected.text + "\n" +
+    "Ang Dating Biblia (1905)";
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+    message.textContent = "Verse copied successfully!";
+
+  } catch (error) {
+
+    message.textContent =
+      "Copy unavailable. Please use a secure browser connection.";
+
+  }
+
+}
+
+/* =========================================
+   KEYBOARD NAVIGATION
+========================================= */
+
+document.addEventListener("keydown", event => {
+
+  if (
+    event.target.tagName === "INPUT" ||
+    event.target.tagName === "SELECT"
+  ) return;
+
+  if (event.key === "ArrowRight") {
+    nextVerse();
+  }
+
+  if (event.key === "ArrowLeft") {
+    previousVerse();
+  }
+
+  if (event.key === "PageDown") {
+    nextChapter();
+  }
+
+  if (event.key === "PageUp") {
+    previousChapter();
+  }
+
+  if (event.key.toLowerCase() === "f") {
+    toggleFullscreen();
+  }
+
 });
-addEventListener("resize",fit);
-init();
-</script></body></html>
+
+/* =========================================
+   START PRESENTATION
+========================================= */
+
+initializeBooks();
+
+currentBook = 1;
+currentChapter = 1;
+currentVerse = 1;
+
+loadCurrentChapter();
+
+</script>
+
+</body>
+</html>
