@@ -17,49 +17,82 @@ input{flex:1;min-width:0;font-size:18px;padding:10px}button{font-size:16px;paddi
 :fullscreen #bar:hover,:fullscreen #bar:focus-within{opacity:1}
 </style></head><body>
 <div id="stage"><div id="panel"><div id="ref"></div><div id="ver">ANG DATING BIBLIA</div>
-<div id="txt">Type a verse, e.g. Efeso 4:32</div></div></div>
+<div id="txt">Loading Bible...</div></div></div>
 <div id="bar"><input id="q" placeholder="efe 4:32" autocomplete="off" autocapitalize="off" enterkeyhint="go">
 <button id="prev">Previous</button><button id="next">Next</button><button id="fs">⛶</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
 <script>
 const TL=["Genesis","Exodo","Levitico","Mga Bilang","Deuteronomio","Josue","Mga Hukom","Ruth","1 Samuel","2 Samuel","1 Mga Hari","2 Mga Hari","1 Mga Cronica","2 Mga Cronica","Ezra","Nehemias","Esther","Job","Mga Awit","Mga Kawikaan","Eclesiastes","Awit ng mga Awit","Isaias","Jeremias","Mga Panaghoy","Ezekiel","Daniel","Oseas","Joel","Amos","Abdias","Jonas","Mikas","Nahum","Habacuc","Sofonias","Hagai","Zacarias","Malaquias","Mateo","Marcos","Lucas","Juan","Mga Gawa","Roma","1 Corinto","2 Corinto","Galacia","Efeso","Filipos","Colosas","1 Tesalonica","2 Tesalonica","1 Timoteo","2 Timoteo","Tito","Filemon","Hebreo","Santiago","1 Pedro","2 Pedro","1 Juan","2 Juan","3 Juan","Judas","Apocalipsis"];
 const EN=["Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Joshua","Judges","Ruth","1 Samuel","2 Samuel","1 Kings","2 Kings","1 Chronicles","2 Chronicles","Ezra","Nehemiah","Esther","Job","Psalms","Proverbs","Ecclesiastes","Song of Solomon","Isaiah","Jeremiah","Lamentations","Ezekiel","Daniel","Hosea","Joel","Amos","Obadiah","Jonah","Micah","Nahum","Habakkuk","Zephaniah","Haggai","Zechariah","Malachi","Matthew","Mark","Luke","John","Acts","Romans","1 Corinthians","2 Corinthians","Galatians","Ephesians","Philippians","Colossians","1 Thessalonians","2 Thessalonians","1 Timothy","2 Timothy","Titus","Philemon","Hebrews","James","1 Peter","2 Peter","1 John","2 John","3 John","Jude","Revelation"];
-const n=s=>s.toLowerCase().replace(/[\s.]/g,"");
-let V=[],map={},pos=0,end=0;
 const $=id=>document.getElementById(id);
-(async()=>{let d=[];for(let i=1;;i++){const r=await fetch("bible-"+i+".json");if(!r.ok)break;d=d.concat(await r.json())} if(!d.length)d=await (await fetch("bible.json")).json(); V=d;d.forEach((x,i)=>map[x[0]+":"+x[1]+":"+x[2]]=i)})();
-function find(s){
-  const m=s.trim().match(/^(\d?\s*[a-zñ.\s]*?)\s*(\d+)(?:\s*[:.\s]\s*(\d+))?(?:\s*-\s*(\d+))?$/i);
-  if(!m||!m[1]) return null;
-  const q=n(m[1]);let b=TL.findIndex(x=>n(x).startsWith(q));
-  if(b<0)b=EN.findIndex(x=>n(x).startsWith(q));
-  if(b<0)return null;
-  const c=+m[2],v=m[3]?+m[3]:1,e=m[4]?+m[4]:v;
-  const i=map[(b+1)+":"+c+":"+v];
-  if(i===undefined)return null;
-  let j=i;while(j+1<V.length&&V[j+1][0]===b+1&&V[j+1][1]===c&&V[j+1][2]<=e)j++;
-  return[i,j];
+const n=s=>s.toLowerCase().replace(/[\s.]/g,"");
+let db,C,cur=null;
+function q(sql,p){const st=db.prepare(sql);st.bind(p);const r=[];while(st.step())r.push(st.get());st.free();return r}
+const clean=t=>String(t||"").replace(/<[^>]+>/g,"").replace(/\{[^}]*\}/g,"").replace(/\s+/g," ").trim();
+async function init(){
+  try{
+    const SQL=await initSqlJs({locateFile:x=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+x});
+    const res=await fetch("bible.db");
+    if(!res.ok)throw new Error("bible.db not found in the repo");
+    db=new SQL.Database(new Uint8Array(await res.arrayBuffer()));
+    const tabs=q("SELECT name FROM sqlite_master WHERE type='table'",[]).map(r=>r[0]);
+    const found=[];
+    for(const t of tabs){
+      const cols=q('PRAGMA table_info("'+t+'")',[]).map(r=>r[1]);
+      const ix=re=>cols.find(k=>re.test(k.toLowerCase()));
+      const b=ix(/^(book|booknumber|book_number|bookid|book_id|b)$/),c=ix(/^(chapter|chapternumber|chapter_number|c)$/),
+            v=ix(/^(verse|versenumber|verse_number|v)$/),x=ix(/^(scripture|text|content|versetext|verse_text|body)$/);
+      if(b&&c&&v&&x)found.push({t,b,c,v,x});
+    }
+    C=found.find(p=>/verses$/i.test(p.t))||found[0];
+    if(!C)throw new Error("No Bible table in bible.db");
+    $("txt").textContent="Type a verse, e.g. Efeso 4:32";
+  }catch(e){$("txt").textContent="Error: "+e.message}
 }
-function show(i,j){
-  if(i<0||i>=V.length)return;pos=i;end=j??i;
-  const x=V[i],y=V[end];
-  $("ref").textContent=TL[x[0]-1].toUpperCase()+" "+x[1]+":"+x[2]+(end>i?"-"+y[2]:"");
-  $("txt").textContent=V.slice(i,end+1).map(z=>end>i?z[2]+" "+z[3]:z[3]).join(" ");
-  fit();
+function get(b,c,v1,v2){
+  return q('SELECT "'+C.v+'","'+C.x+'" FROM "'+C.t+'" WHERE "'+C.b+'"=? AND "'+C.c+'"=? AND "'+C.v+'" BETWEEN ? AND ? ORDER BY "'+C.v+'"',[b,c,v1,v2]);
+}
+function show(b,c,v1,v2){
+  const rows=get(b,c,v1,v2);
+  if(!rows.length)return false;
+  const a=rows[0][0],z=rows[rows.length-1][0];
+  cur={b,c,v1:a,v2:z};
+  $("ref").textContent=(TL[b-1]||"Book "+b).toUpperCase()+" "+c+":"+a+(z>a?"-"+z:"");
+  $("txt").textContent=rows.map(r=>rows.length>1?r[0]+" "+clean(r[1]):clean(r[1])).join(" ");
+  fit();return true;
+}
+function parse(s){
+  const m=s.trim().match(/^(\d?\s*[a-zñ.\s]*?)\s*(\d+)(?:\s*[:.\s]\s*(\d+))?(?:\s*-\s*(\d+))?$/i);
+  if(!m||!m[1])return null;
+  const k=n(m[1]);let b=TL.findIndex(x=>n(x).startsWith(k));
+  if(b<0)b=EN.findIndex(x=>n(x).startsWith(k));
+  if(b<0)return null;
+  const v=m[3]?+m[3]:1;
+  return[b+1,+m[2],v,m[4]?+m[4]:v];
+}
+function next(){if(!cur)return;const{b,c,v2}=cur;show(b,c,v2+1,v2+1)||show(b,c+1,1,1)||show(b+1,1,1,1)}
+function prev(){
+  if(!cur)return;const{b,c,v1}=cur;
+  if(v1>1&&show(b,c,v1-1,v1-1))return;
+  const lastV=(bb,cc)=>q('SELECT MAX("'+C.v+'") FROM "'+C.t+'" WHERE "'+C.b+'"=? AND "'+C.c+'"=?',[bb,cc])[0][0];
+  if(c>1){const l=lastV(b,c-1);if(l)show(b,c-1,l,l);return}
+  if(b>1){const lc=q('SELECT MAX("'+C.c+'") FROM "'+C.t+'" WHERE "'+C.b+'"=?',[b-1])[0][0];const l=lastV(b-1,lc);if(l)show(b-1,lc,l,l)}
 }
 function fit(){
   const t=$("txt"),p=$("panel");let f=14;t.style.fontSize=f+"cqh";
   while(f>2&&t.offsetTop+t.scrollHeight>p.clientHeight-8){f-=.3;t.style.fontSize=f+"cqh"}
 }
 $("q").addEventListener("keydown",e=>{
-  if(e.key==="Enter"){const r=find($("q").value);r?show(r[0],r[1]):($("txt").textContent="Verse not found");$("q").select()}
+  if(e.key==="Enter"&&db){const p=parse($("q").value);if(!(p&&show(...p)))$("txt").textContent="Verse not found";$("q").select()}
 });
-$("next").onclick=()=>show(end+1);$("prev").onclick=()=>show(pos-1);
+$("next").onclick=next;$("prev").onclick=prev;
 $("fs").onclick=()=>document.documentElement.requestFullscreen?.();
 document.addEventListener("keydown",e=>{
   if(document.activeElement===$("q"))return;
-  if(e.key==="ArrowRight")show(end+1);
-  if(e.key==="ArrowLeft")show(pos-1);
+  if(e.key==="ArrowRight")next();
+  if(e.key==="ArrowLeft")prev();
   if(e.key==="/"||e.key==="Enter"){e.preventDefault();$("q").focus()}
 });
 addEventListener("resize",fit);
+init();
 </script></body></html>
