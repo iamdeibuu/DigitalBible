@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="font-family:Arial;padding:20px">
+<h2>DB3 to bible.json</h2>
+<input type="file" id="f"><p id="s"></p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script>
+f.onchange=async()=>{
+ try{
+  s.textContent="Working...";
+  const SQL=await initSqlJs({locateFile:x=>"https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/"+x});
+  const db=new SQL.Database(new Uint8Array(await f.files[0].arrayBuffer()));
+  const r=db.exec("SELECT Book,Chapter,Verse,Scripture FROM Bible ORDER BY Book,Chapter,Verse")[0].values;
+  const out=r.map(([b,c,v,t])=>[b,c,v,(t||"").replace(/<[^>]+>/g,"").replace(/\{[^}]*\}/g,"").replace(/\s+/g," ").trim()]);
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));
+  a.download="bible.json";a.click();
+  s.textContent=out.length+" verses done. Check your Downloads folder.";
+ }catch(e){s.textContent="Error: "+e.message}
+};
+</script></body>
