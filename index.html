@@ -622,62 +622,23 @@ const aliases = {
 ===================================== */
 
 const filipinoCorrections = {
-  // PAG- words
+const filipinoCorrections = {
   "pagibig": "pag-ibig",
   "pagasa": "pag-asa",
-  "pagaaral": "pag-aaral",
-  "pagibigibig": "pag-ibig-ibig",
-
-  // MAG- words
-  "magaral": "mag-aral",
-  "magaaral": "mag-aaral",
-  "magisa": "mag-isa",
-  "magibigan": "mag-ibigan",
-
-  // NAG- words
-  "nagaaral": "nag-aaral",
-  "nagisa": "nag-iisa",
-
-  // MANGAG- words
-  "mangagibigan": "mangag-ibigan",
-
-  // Repeated words
-  "arawaraw": "araw-araw",
-  "gabigabi": "gabi-gabi",
-  "ibaiba": "iba-iba",
-  "anoano": "ano-ano",
-  "sarisari": "sari-sari",
-  "halohalo": "halo-halo",
-  "isa isa": "isa-isa",
-
-  // Other common constructions
-  "karapatdapat": "karapat-dapat",
-  "bahaybahayan": "bahay-bahayan",
-  "pabalikbalik": "pabalik-balik",
-  "sunodsunod": "sunod-sunod"
+  "mangagibigan": "mangag-ibigan"
 };
 
 function correctFilipinoText(text) {
-  return text.replace(
-    /\b[\wñÑ]+(?:\s+[\wñÑ]+)?\b/gi,
-    word => {
-      const corrected =
-        filipinoCorrections[word.toLowerCase()];
+  return text.replace(/\b[\wñÑ]+\b/gi, word => {
+    const corrected = filipinoCorrections[word.toLowerCase()];
+    if (!corrected) return word;
 
-      if (!corrected) return word;
-
-      if (word === word.toUpperCase()) {
-        return corrected.toUpperCase();
-      }
-
-      if (word[0] === word[0].toUpperCase()) {
-        return corrected[0].toUpperCase() +
-          corrected.slice(1);
-      }
-
-      return corrected;
+    if (word[0] === word[0].toUpperCase()) {
+      return corrected[0].toUpperCase() + corrected.slice(1);
     }
-  );
+
+    return corrected;
+  });
 }
 
   
