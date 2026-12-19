@@ -873,7 +873,7 @@ function displayVerse() {
   reference.textContent =
     `${books[currentBook - 1].toUpperCase()} ${currentChapter}:${selected.number}`;
 
-  verseText.textContent = correctFilipinoText(selected.text);
+  verseText.textContent = selected.text;
   
   bookSelect.value = currentBook;
   chapterSelect.value = currentChapter;
