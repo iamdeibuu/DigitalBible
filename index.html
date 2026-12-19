@@ -216,6 +216,46 @@ button:hover {
   min-width: 95px;
 }
 
+/* REFERENCE HISTORY BAR */
+.history-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 2px;
+}
+
+.history-label {
+  font-size: 11px;
+  font-weight: bold;
+  color: #fff52e;
+  white-space: nowrap;
+}
+
+.history-list {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+  padding: 2px;
+}
+
+.history-list button {
+  font-size: 11px;
+  padding: 5px 9px;
+  min-height: 26px;
+  background: #174aa7;
+  flex-shrink: 0;
+}
+
+.history-empty {
+  color: #b7c9e8;
+  font-size: 11px;
+}
+  
 .message {
   text-align: center;
   color: #ffdf78;
@@ -327,6 +367,13 @@ body:fullscreen .app {
 
     </div>
 
+<div class="history-bar">
+  <span class="history-label">HISTORY:</span>
+  <div id="historyList" class="history-list">
+    <span class="history-empty">No history yet</span>
+  </div>
+</div>
+    
     <div class="control-row">
 
       <button onclick="previousChapter()">|&lt; Chapter</button>
@@ -643,6 +690,104 @@ const verseText = document.getElementById("verseText");
 const verseArea = document.getElementById("verseArea");
 const reference = document.getElementById("reference");
 const message = document.getElementById("message");
+
+  /* =====================================
+   REFERENCE HISTORY SYSTEM
+===================================== */
+
+let referenceHistory = [];
+
+try {
+  referenceHistory = JSON.parse(
+    localStorage.getItem("bibleReferenceHistory") || "[]"
+  );
+
+  if (!Array.isArray(referenceHistory)) {
+    referenceHistory = [];
+  }
+} catch (error) {
+  referenceHistory = [];
+}
+
+let historyIndex = -1;
+
+function renderHistory() {
+  const container = document.getElementById("historyList");
+
+  container.innerHTML = "";
+
+  if (!referenceHistory.length) {
+    container.innerHTML =
+      '<span class="history-empty">No history yet</span>';
+    return;
+  }
+
+  referenceHistory.forEach((item, index) => {
+    const button = document.createElement("button");
+
+    button.textContent = item;
+    button.style.background =
+      index === historyIndex ? "#e4d000" : "#174aa7";
+
+    button.style.color =
+      index === historyIndex ? "#101b30" : "white";
+
+    button.onclick = () => goToHistory(index);
+
+    container.appendChild(button);
+  });
+}
+
+function addReferenceToHistory(ref) {
+  // Remove forward history when a new reference is entered
+  if (historyIndex < referenceHistory.length - 1) {
+    referenceHistory =
+      referenceHistory.slice(0, historyIndex + 1);
+  }
+
+  if (referenceHistory[historyIndex] !== ref) {
+    referenceHistory.push(ref);
+  }
+
+  // Keep the latest 50 references
+  if (referenceHistory.length > 50) {
+    referenceHistory.shift();
+  }
+
+  historyIndex = referenceHistory.length - 1;
+
+  localStorage.setItem(
+    "bibleReferenceHistory",
+    JSON.stringify(referenceHistory)
+  );
+
+  renderHistory();
+}
+
+async function goToHistory(index) {
+  if (index < 0 || index >= referenceHistory.length) return;
+
+  historyIndex = index;
+
+  document.getElementById("referenceInput").value =
+    referenceHistory[index];
+
+  renderHistory();
+
+  await searchReference(true);
+}
+
+async function moveHistory(direction) {
+  const nextIndex = historyIndex + direction;
+
+  if (nextIndex < 0 || nextIndex >= referenceHistory.length) {
+    return;
+  }
+
+  await goToHistory(nextIndex);
+}
+
+renderHistory();
 
 /* =====================================
    5. INITIALIZE SELECTORS
@@ -1012,7 +1157,7 @@ function changeVerse() {
    11. SEARCH BIBLE REFERENCE
 ===================================== */
 
-async function searchReference() {
+async function searchReference(fromHistory = false) {
 
   const input = document
     .getElementById("referenceInput")
@@ -1081,17 +1226,28 @@ async function searchReference() {
   currentChapter = chapter;
   currentVerse = verse;
 
-  await loadCurrentChapter();
+    await loadCurrentChapter();
 
-  if(verses.length && verse > verses.length) {
+  if (!verses.length) return;
+
+  if (verse > verses.length) {
 
     currentVerse = 1;
-
     displayVerse();
 
     message.textContent =
       "Verse number does not exist in this chapter.";
 
+    return;
+  }
+
+  currentVerse = verse;
+  displayVerse();
+
+  if (!fromHistory) {
+    addReferenceToHistory(
+      `${books[bookIndex - 1]} ${chapter}:${verse}`
+    );
   }
 
 }
@@ -1187,31 +1343,64 @@ async function copyVerse() {
    15. KEYBOARD SHORTCUTS
 ===================================== */
 
+/* =====================================
+   15. KEYBOARD SHORTCUTS
+===================================== */
+
 document.addEventListener("keydown", event => {
 
-  if(
-    event.target.tagName === "INPUT" ||
-    event.target.tagName === "SELECT"
-  ) return;
+  const target = event.target;
 
-  if(event.key === "ArrowRight") nextVerse();
+  const typing =
+    target.tagName === "INPUT" ||
+    target.tagName === "SELECT" ||
+    target.tagName === "TEXTAREA" ||
+    target.isContentEditable;
 
-  if(event.key === "ArrowLeft") previousVerse();
+  // Preserve normal typing and input undo
+  if (typing) return;
 
-  if(event.key === "PageDown") nextChapter();
+  // NEXT VERSE: ALT + N
+  if (event.altKey && event.key.toLowerCase() === "n") {
+    event.preventDefault();
+    nextVerse();
+    return;
+  }
 
-  if(event.key === "PageUp") previousChapter();
+  // PREVIOUS VERSE: ALT + P
+  if (event.altKey && event.key.toLowerCase() === "p") {
+    event.preventDefault();
+    previousVerse();
+    return;
+  }
 
-  if(event.key.toLowerCase() === "f") toggleFullscreen();
+  // PREVIOUS REFERENCE HISTORY: CTRL + Z
+  if (event.ctrlKey && !event.shiftKey &&
+      event.key.toLowerCase() === "z") {
+    event.preventDefault();
+    moveHistory(-1);
+    return;
+  }
+
+  // NEXT REFERENCE HISTORY: CTRL + Y
+  if (event.ctrlKey &&
+      event.key.toLowerCase() === "y") {
+    event.preventDefault();
+    moveHistory(1);
+    return;
+  }
+
+  // EXISTING SHORTCUTS
+  if (event.key === "ArrowRight") nextVerse();
+  if (event.key === "ArrowLeft") previousVerse();
+  if (event.key === "PageDown") nextChapter();
+  if (event.key === "PageUp") previousChapter();
+
+  if (event.key.toLowerCase() === "f") {
+    toggleFullscreen();
+  }
 
 });
-
-window.addEventListener("resize", () => {
-
-  requestAnimationFrame(fitVerseText);
-
-});
-
 /* =====================================
    16. CHANGE PRESENTATION BACKGROUND
 ===================================== */
